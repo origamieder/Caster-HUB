@@ -348,6 +348,60 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
 .pending { color: var(--muted); font-size: calc(14px * var(--fz)); }
 @media (max-width: 700px) { .acthead { grid-template-columns: 74px 5px minmax(0, 1fr) auto; gap: 10px; } .grows { grid-template-columns: 1fr; } }
 
+/* live alerts (toasts + log), "qué necesita", notes per round / group */
+#toasts { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 74px); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 40; display: flex; flex-direction: column; gap: 8px; width: min(380px, calc(100vw - 32px)); }
+.toast { position: relative; background: var(--panel); border: 1px solid var(--card-line); border-left: 5px solid var(--accent); border-radius: 12px; padding: 10px 36px 10px 12px; box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.toast.rec { border-left-color: var(--red); } .toast.pb { border-left-color: var(--green); } .toast.out { border-left-color: var(--accent); }
+.toast b { font-size: calc(15px * var(--fz)); } .toast span { color: var(--muted); font-size: calc(13px * var(--fz)); }
+.toast button { position: absolute; top: 6px; right: 6px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: calc(14px * var(--fz)); }
+@media (prefers-reduced-motion: no-preference) { .toast { animation: tin .25s ease-out; } @keyframes tin { from { transform: translateY(-8px); opacity: 0; } } }
+.alertlog { flex-basis: 100%; display: flex; flex-direction: column; gap: 4px; max-height: 260px; overflow-y: auto; background: var(--card); border: 1px solid var(--card-line); border-radius: 12px; padding: 8px; }
+.alrow { display: grid; grid-template-columns: 52px minmax(0, 220px) minmax(0, 1fr); gap: 10px; align-items: baseline; text-align: left; border: 0; background: none; color: inherit; padding: 5px 6px; border-radius: 8px; cursor: pointer; border-left: 4px solid var(--accent); }
+.alrow.rec { border-left-color: var(--red); } .alrow.pb { border-left-color: var(--green); }
+.alrow:hover { background: var(--panel2); } .alrow span:last-child { color: var(--muted); }
+.results td.need { white-space: normal; text-align: left; min-width: 180px; }
+.nd { display: inline-block; margin: 1px 6px 1px 0; font-family: var(--f-time); font-size: calc(13px * var(--fz)); font-weight: 700; }
+.nd em { font-style: normal; font-family: var(--f-body); color: var(--muted); font-weight: 600; margin-right: 2px; }
+.nd.no { color: var(--red); } .nd.ok { color: var(--green); }
+.lres.need { color: var(--accent); font-weight: 700; }
+.guion summary { cursor: pointer; font-weight: 700; color: var(--muted); padding: 2px 0; }
+.guion[open] summary { color: var(--fg); margin-bottom: 6px; }
+.gnote { padding: 8px 10px; background: var(--panel2); border-bottom: 1px solid var(--line); }
+.iconbtn.hasnote { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* fichaje: caster duty log (planned from the WCA, real start/end and who actually cast) */
+.ftot { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 14px 0 18px; }
+.fcard { background: var(--card); border: 1px solid var(--card-line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
+.fcard.on { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+.fcard .nm { font-weight: 700; font-size: calc(16px * var(--fz)); display: flex; align-items: center; gap: 8px; }
+.fcard .big { font-family: var(--f-display); font-size: calc(30px * var(--fz)); line-height: 1; }
+.fcard .big small { font-size: .5em; color: var(--muted); }
+.fcard .bar { height: 7px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
+.fcard .bar i { display: block; height: 100%; background: var(--green); }
+.fcard .sub { color: var(--muted); font-size: calc(13px * var(--fz)); }
+.frow { display: grid; grid-template-columns: 118px minmax(0, 1.1fr) minmax(0, 1.6fr) 230px; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--card-line); border-radius: 12px; padding: 10px 14px; }
+.frow.now { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
+.frow.done { background: color-mix(in srgb, var(--green) 9%, var(--card)); }
+.frow.run { background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
+.frow .tm { font-family: var(--f-time); font-weight: 700; }
+.frow .tm small { display: block; color: var(--muted); font-weight: 500; font-size: calc(12px * var(--fz)); }
+.frow h4 { margin: 0; font-family: var(--f-display); text-transform: uppercase; font-size: calc(19px * var(--fz)); }
+.frow .plan { color: var(--muted); font-size: calc(13px * var(--fz)); margin-top: 2px; }
+.who2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.cchip { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; font-size: calc(13px * var(--fz)); color: var(--muted); }
+.cchip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
+.cchip.plan { border-style: dashed; }
+.fact { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
+.fact .times { display: flex; gap: 6px; align-items: center; }
+.fact input[type=time] { height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); padding: 0 6px; font-family: var(--f-time); flex: 1; min-width: 0; }
+.fact .btns { display: flex; gap: 6px; }
+.fact .btns button { flex: 1; min-height: 36px; height: auto; padding: 5px 8px; line-height: 1.15; white-space: normal; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; font-weight: 700; font-size: calc(13px * var(--fz)); }
+.fact .btns .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.fact .btns .stop { background: var(--red); color: #fff; border-color: var(--red); }
+.fact .dur { font-family: var(--f-time); font-weight: 700; text-align: center; }
+.fsel { height: 32px; border-radius: 16px; border: 1px dashed var(--line); background: var(--panel); color: var(--muted); padding: 0 8px; }
+@media (max-width: 980px) { .frow { grid-template-columns: 90px minmax(0, 1fr); } .frow .who2, .frow .fact { grid-column: 1 / -1; } }
+
 /* caster tools: pins, notes, key facts, head-to-head, big text */
 .star { border: 0; background: none; cursor: pointer; padding: 2px 4px; color: var(--dim); font-size: calc(22px * var(--fz)); line-height: 1; border-radius: 8px; flex: none; }
 .star[aria-pressed="true"], .star:hover { color: var(--accent); }
@@ -425,6 +479,7 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
     <button class="navbtn" data-nav="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Resumen</button>
     <button class="navbtn" data-nav="evento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>Eventos</button>
     <button class="navbtn" data-nav="horario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h3M7.5 17h3M13.5 13.5h3"/></svg>Horario</button>
+    <button class="navbtn" data-nav="fichaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4.5M8.5 21.5h7"/></svg>Fichaje</button>
     <button class="navbtn" data-nav="competidores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3.2-2-5.6-5-6.3"/></svg>Competidores</button>
     <button class="navbtn" data-nav="palmares"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Palmarés</button>
     <div class="spacer"></div>
@@ -579,8 +634,8 @@ function render(force) {
   if (sec === "evento") { const id = h.slice(7); if (EVBYID[id]) { S.ev = id; store.set("ev", id); } }
   document.querySelectorAll("[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === sec ? "page" : "false"));
   if (sec !== "c") store.set("lastSec", sec);
-  v.scrollTop = 0; v.onclick = null;
-  ({ inicio: viewHome, evento: viewEvent, horario: viewSchedule, competidores: viewPeople, palmares: viewPal }[sec] || viewHome)(v);
+  v.scrollTop = 0; v.onclick = null; v.onchange = null; v.oninput = null;
+  ({ inicio: viewHome, evento: viewEvent, horario: viewSchedule, fichaje: viewFichaje, competidores: viewPeople, palmares: viewPal }[sec] || viewHome)(v);
   avFix();
   if (back && SCROLL[h]) v.scrollTop = SCROLL[h];
   $("#backBtn").hidden = !NAVST.length;
@@ -874,7 +929,16 @@ S.schRoom = "all"; S.schOpen = new Set(); S.schSel = new Set(); S.schQ = ""; S.r
 const COMP_WCA = "SpanishChampionship2026";
 const RID = Object.fromEntries(DATA.persons.map(p => [p.rid, p.id]));
 const LIVE = { on: store.get("liveOn", false), comp: store.get("liveComp", null), rounds: store.get("liveRounds", {}), at: store.get("liveAt", null), err: "", busy: false, wcifAt: 0 };
-function applyAsg(s) { if (!s) return; SCH.forEach(a => a.groups.forEach(g => { if (s.asg?.[g.id]) g.comp = s.asg[g.id]; if (s.feat?.[g.id]) g.feat = s.feat[g.id]; })); }
+function applyAsg(s) {
+  if (!s) return;
+  SCH.forEach(a => {
+    a.groups.forEach(g => { if (s.asg?.[g.id]) g.comp = s.asg[g.id]; if (s.feat?.[g.id]) g.feat = s.feat[g.id]; });
+    if (s.cast && a.kids?.length) {   // caster duty lives on the stage-less "Pabellón N" children
+      const c = {}; a.kids.forEach(([gid, n]) => (s.cast[gid] || []).forEach(id => { const k = String(n); (c[k] ||= []).includes(id) || c[k].push(id); }));
+      a.casters = c;
+    }
+  });
+}
 applyAsg(store.get("liveAsg", null));
 const liveR = a => a.ev && a.round ? LIVE.rounds[`${a.ev}-r${a.round}`] : null;
 function fmtRes(ev, v, avg) {
@@ -890,13 +954,14 @@ async function gql(query) {
 }
 async function refreshAsg() {
   const w = await (await fetch(`https://www.worldcubeassociation.org/api/v0/competitions/${COMP_WCA}/wcif/public`)).json();
-  const uid = {}, asg = {}, feat = {};
+  const uid = {}, asg = {}, feat = {}, cast = {};
   w.persons.forEach(p => { const id = RID[p.registrantId]; if (!id) return; if (p.wcaUserId) uid[p.wcaUserId] = id;
-    (p.assignments || []).forEach(x => { if (x.assignmentCode === "competitor") (asg[x.activityId] ||= []).push(id); }); });
+    (p.assignments || []).forEach(x => { const c = (x.assignmentCode || "").toLowerCase();
+      if (c === "competitor") (asg[x.activityId] ||= []).push(id); else if (c === "staff-caster") (cast[x.activityId] ||= []).push(id); }); });
   (w.schedule?.venues || []).forEach(v => v.rooms.forEach(r => r.activities.forEach(a => (a.childActivities || []).forEach(g => {
     const f = (g.extensions || []).find(e => e.id === "groupifier.ActivityConfig")?.data?.featuredCompetitorWcaUserIds;
     if (f?.length) feat[g.id] = f.map(u => uid[u]).filter(Boolean); }))));
-  const s = { asg, feat }; applyAsg(s); store.set("liveAsg", s);
+  const s = { asg, feat, cast }; applyAsg(s); store.set("liveAsg", s);
 }
 async function liveRefresh(force) {
   if (LIVE.busy) return; LIVE.busy = true; LIVE.err = ""; drawLiveBar();
@@ -921,21 +986,29 @@ async function liveRefresh(force) {
         b: x.best, a: x.average, sT: x.singleRecordTag, aT: x.averageRecordTag, t: x.attempts.map(y => y.result) })).filter(x => x.id) };
     }));
     if (force || Date.now() - LIVE.wcifAt > 5 * 60e3) { await refreshAsg(); LIVE.wcifAt = Date.now(); }
+    liveAlerts();
     LIVE.at = new Date().toISOString(); store.set("liveRounds", LIVE.rounds); store.set("liveAt", LIVE.at);
   } catch (e) {
     LIVE.err = /fetch|network|load failed|blocked|refused/i.test(String(e)) ? "No se puede conectar con WCA Live: sin internet, o esta versión no permite conexiones externas (usa el APK o el HTML local)." : String(e.message || e);
   }
   LIVE.busy = false;
-  if ((location.hash.slice(1) || "").startsWith("horario")) { drawLiveBar(); drawTimeline(); }
+  // don't wipe a note being typed in the timeline: redraw on the next refresh instead
+  if ((location.hash.slice(1) || "").startsWith("horario")) { drawLiveBar(); if (!document.activeElement?.matches("#tl textarea")) drawTimeline(); }
 }
 function drawLiveBar() {
   const box = $("#livebar"); if (!box) return;
   box.innerHTML = `<button class="chip ${LIVE.on ? "live-on" : ""}" id="liveBtn" aria-pressed="${LIVE.on}">${LIVE.on ? "● En directo (cada minuto)" : "○ Activar WCA Live"}</button>
     <button class="chip" id="liveNow" ${LIVE.busy ? "disabled" : ""}>${LIVE.busy ? "Actualizando…" : "Actualizar ahora"}</button>
     <span>${LIVE.at ? `Última actualización ${hm(LIVE.at)} · resultados de WCA Live y grupos de la WCA` : "Resultados, clasificados y récords de WCA Live a medida que se suben"}</span>
-    ${LIVE.err ? `<span class="err">${esc(LIVE.err)}</span>` : ""}`;
+    ${LIVE.err ? `<span class="err">${esc(LIVE.err)}</span>` : ""}
+    <button class="chip" id="alertsBtn" aria-pressed="${!!S.showAlerts}" title="Récords, PBs de fijados y favoritos, y favoritos eliminados">🔔 Avisos${ALERTS.length ? ` (${ALERTS.length})` : ""}</button>
+    <button class="chip" id="soundBtn" aria-pressed="${soundOn}" title="Pitido al llegar un aviso (cuidado con el micro en directo)">${soundOn ? "🔊 Sonido" : "🔇 Sin sonido"}</button>
+    ${S.showAlerts ? `<div class="alertlog">${ALERTS.length ? ALERTS.map(al => `<button class="alrow ${al.kind}" data-alid="${esc(al.pid)}"><span class="t">${hm(al.at)}</span><b>${esc(al.title)}</b><span>${esc(al.text)}</span></button>`).join("") : `<span class="zero">Todavía no hay avisos. Llegarán aquí y como notificación arriba a la derecha.</span>`}</div>` : ""}`;
   $("#liveBtn").onclick = () => { LIVE.on = !LIVE.on; store.set("liveOn", LIVE.on); if (LIVE.on) liveRefresh(); else drawLiveBar(); };
   $("#liveNow").onclick = () => liveRefresh(true);
+  $("#alertsBtn").onclick = () => { S.showAlerts = !S.showAlerts; drawLiveBar(); };
+  $("#soundBtn").onclick = () => { soundOn = !soundOn; store.set("liveSound", soundOn); drawLiveBar(); if (soundOn) beep(); };
+  box.querySelectorAll("[data-alid]").forEach(b => b.onclick = () => openProfile(b.dataset.alid));
 }
 setInterval(() => { if (LIVE.on && document.visibilityState === "visible") liveRefresh(); }, 60000);
 if (LIVE.on) setTimeout(() => liveRefresh(), 1500);
@@ -945,6 +1018,95 @@ function liveTxt(a, x) {
   if (!x || (!x.b && !x.a)) return "";
   const ev = EVBYID[a.ev], main = ev?.metric === "single" || !x.a ? fmtRes(a.ev, x.b) : fmtRes(a.ev, x.a, true);
   return `${main}${x.rk ? ` · ${x.rk}º` : ""}${x.adv ? " · pasa" : x.q ? " · pasaría" : ""}`;
+}
+
+/* ---- "Qué necesita": time needed in the last attempt of an average (Ao5 with 4 done, Mo3 with 2 done) ---- */
+const centis = str => { const s = toSec(str); return s == null || s < 0 ? null : Math.round(s * 100); };
+const roundFmt = (ev, r) => SCH.find(a => a.ev === ev && a.round === r)?.format;
+function needFor(a, x) {
+  const lr = liveR(a); if (!lr || !x || a.ev === "333mbf") return null;
+  const f = roundFmt(a.ev, a.round), total = f === "a" ? 5 : f === "m" ? 3 : 0;
+  const done = (x.t || []).filter(v => v !== 0);
+  if (!total || done.length !== total - 1) return null;
+  const vals = done.map(v => v > 0 ? v : Infinity);
+  // result of the average for a last attempt x (WCA: Ao5 drops best and worst; any DNF in Mo3, or 2 in Ao5, = DNF)
+  const avgWith = last => { const all = [...vals, last].sort((p, q) => p - q);
+    const keep = total === 5 ? all.slice(1, 4) : all; return keep.some(v => v === Infinity) ? Infinity : keep.reduce((s, v) => s + v, 0) / keep.length; };
+  const need = T => {
+    if (!T) return null;
+    if (avgWith(Infinity) < T) return "asegurado";
+    if (avgWith(1) >= T) return "imposible";
+    let lo = 1, hi = 360000;                      // largest last attempt that still gives an average under T
+    while (lo < hi) { const m = Math.ceil((lo + hi) / 2); if (avgWith(m) < T) lo = m; else hi = m - 1; }
+    return "≤ " + fmtRes(a.ev, lo);
+  };
+  const others = lr.res.filter(y => y.id !== x.id && y.a > 0).map(y => y.a).sort((p, q) => p - q);
+  const level = a.adv?.type === "ranking" ? a.adv.level : a.adv?.type === "percent" ? Math.floor(lr.n * a.adv.level / 100) : null;
+  const pb = centis(ROW[x.id]?.[a.ev]?.pbA);
+  const out = [];
+  if (level && others.length >= level) out.push(["Pasar", need(others[level - 1])]);
+  if (others.length) out.push(["1º", need(others[0])]);
+  if (pb) out.push(["PB", need(pb)]);
+  return out.filter(o => o[1]).length ? out.filter(o => o[1]) : null;
+}
+const needTxt = n => n ? n.map(([k, v]) => `${k}: ${v}`).join(" · ") : "";
+
+/* ---- Avisos en directo: records, PBs of pinned / top seeds, favourites knocked out ---- */
+const ALERT_SEEN = new Set(store.get("liveSeen", []));
+const ALERTS = store.get("liveAlerts", []);
+let soundOn = store.get("liveSound", false);
+function beep() {
+  if (!soundOn) return;
+  try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
+    o.frequency.value = 880; g.gain.setValueAtTime(0.12, c.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.5);
+    o.connect(g).connect(c.destination); o.start(); o.stop(c.currentTime + 0.5); } catch (e) {}
+}
+function liveAlerts() {
+  const fresh = [], baseline = !store.get("liveSeenInit", false);   // first run: remember what is already there, without a flood of alerts
+  for (const [key, lr] of Object.entries(LIVE.rounds)) {
+    const [ev, rr] = key.split("-r"), r = +rr, a = SCH.find(x => x.ev === ev && x.round === r), evn = EVBYID[ev]?.name || ev;
+    if (!a) continue;
+    for (const x of lr.res || []) {
+      const nm = name(x.id), push = (id, kind, title, text) => { if (ALERT_SEEN.has(id)) return; ALERT_SEEN.add(id); if (!baseline) fresh.push({ id, kind, title, text, pid: x.id, at: new Date().toISOString() }); };
+      if (x.sT) push(`rec-${key}-${x.id}-s-${x.sT}-${x.b}`, "rec", `${x.sT} de single en ${evn}`, `${nm}: ${fmtRes(ev, x.b)} (${roundTxt(a)})`);
+      if (x.aT) push(`rec-${key}-${x.id}-a-${x.aT}-${x.a}`, "rec", `${x.aT} de media en ${evn}`, `${nm}: ${fmtRes(ev, x.a, true)} (${roundTxt(a)})`);
+      const row = ROW[x.id]?.[ev], watch = PINS.has(x.id) || (row && (row.seed <= 10 || (row.seedES && row.seedES <= 5)));
+      if (watch && row && ev !== "333mbf") {
+        const ps = centis(row.pbS), pa = centis(row.pbA);
+        if (x.b > 0 && ps && x.b < ps) push(`pb-${key}-${x.id}-s-${x.b}`, "pb", `PB de single en ${evn}`, `${nm}: ${fmtRes(ev, x.b)} (antes ${row.pbS})`);
+        if (x.a > 0 && pa && x.a < pa) push(`pb-${key}-${x.id}-a-${x.a}`, "pb", `PB de media en ${evn}`, `${nm}: ${fmtRes(ev, x.a, true)} (antes ${row.pbA})`);
+      }
+      if (lr.finished && r < (LASTR[ev] || 0) && row && (row.seed <= 3 || row.seedES === 1) && lr.res.some(y => y.adv) && !x.adv)
+        push(`out-${key}-${x.id}`, "out", `Favorito fuera en ${evn}`, `${nm} (seed #${row.seed}${row.seedES ? ", " + row.seedES + "º español" : ""}) no pasa de la ${roundTxt(a).toLowerCase()}`);
+    }
+  }
+  store.set("liveSeenInit", true); store.set("liveSeen", [...ALERT_SEEN].slice(-3000));
+  if (!fresh.length) return;
+  ALERTS.unshift(...fresh); ALERTS.splice(40); store.set("liveAlerts", ALERTS);
+  fresh.slice(0, 4).forEach(toast); beep();
+}
+function toast(al) {
+  let box = $("#toasts"); if (!box) { box = document.createElement("div"); box.id = "toasts"; document.body.appendChild(box); }
+  const el = document.createElement("div"); el.className = "toast " + al.kind; el.setAttribute("role", "status");
+  el.innerHTML = `<b>${al.kind === "rec" ? "🏆" : al.kind === "pb" ? "⚡" : "⚠"} ${esc(al.title)}</b><span>${esc(al.text)}</span><button aria-label="Cerrar aviso">✕</button>`;
+  el.querySelector("button").onclick = ev => { ev.stopPropagation(); el.remove(); };
+  el.onclick = () => { el.remove(); openProfile(al.pid); };
+  box.prepend(el); setTimeout(() => el.remove(), 30000);
+}
+
+/* ---- Notas por prueba (guion) y por grupo ---- */
+const NOTES_A = store.get("notasPrueba", {});
+const noteKeyA = a => `${a.ev}-r${a.round}`, noteKeyG = (a, n) => `${a.ev}-r${a.round}-g${n}`;
+S.gNoteOpen = new Set();
+const guionBox = a => `<details class="guion" ${NOTES_A[noteKeyA(a)] ? "open" : ""}><summary>📝 Guion de ${esc(EVBYID[a.ev]?.name || a.ev)} · ${esc(roundTxt(a))}${NOTES_A[noteKeyA(a)] ? " ✎" : ""}</summary>
+  <textarea class="notes" data-note="${noteKeyA(a)}" placeholder="Qué contar en esta prueba: récords en juego, favoritos, historias…" aria-label="Guion de la prueba">${esc(NOTES_A[noteKeyA(a)] || "")}</textarea></details>`;
+const gNoteBtn = (a, n) => `<button class="iconbtn ${NOTES_A[noteKeyG(a, n)] ? "hasnote" : ""}" data-gnote="${noteKeyG(a, n)}" aria-label="Notas del grupo" title="Notas de este grupo" style="width:34px;height:34px;margin-left:auto">✎</button>`;
+const gNoteBox = (a, n) => S.gNoteOpen.has(noteKeyG(a, n)) || NOTES_A[noteKeyG(a, n)]
+  ? `<div class="gnote"><textarea class="notes" data-note="${noteKeyG(a, n)}" placeholder="Notas de este grupo (se comparten entre los escenarios del mismo grupo)" aria-label="Notas del grupo" style="min-height:56px">${esc(NOTES_A[noteKeyG(a, n)] || "")}</textarea></div>` : "";
+function schInput(e) {
+  const k = e.target.dataset?.note; if (!k) return;
+  if (e.target.value.trim()) NOTES_A[k] = e.target.value; else delete NOTES_A[k];
+  store.set("notasPrueba", NOTES_A);
 }
 
 function viewSchedule(v) {
@@ -969,7 +1131,7 @@ function viewSchedule(v) {
   v.querySelectorAll("[data-room]").forEach(b => b.addEventListener("click", () => { S.schRoom = b.dataset.room; viewSchedule(v); avFix(); }));
   $("#schq").addEventListener("input", e => { S.schQ = e.target.value; drawFind(); });
   $("#goNow")?.addEventListener("click", () => jumpTo(nowAct.id));
-  v.onclick = schClick;
+  v.onclick = schClick; v.oninput = schInput;
   const live = $("#tl .act.now"); if (live && !S.schScrolled) { S.schScrolled = true; live.scrollIntoView({ block: "center" }); }
 }
 
@@ -990,7 +1152,8 @@ function drawTimeline() {
             ${a.format ? `<span class="pill">${FMTL[a.format] || a.format}</span>` : ""}
             <span class="pill">${ng} grupo${ng === 1 ? "" : "s"}</span>${nc ? `<span class="pill">${nc} competidores</span>` : `<span class="pill">grupos pendientes</span>`}
             ${a.adv ? `<span class="pill">${esc(advTxt(a.adv))}</span>` : ""}${nf ? `<span class="pill feat">★ ${nf} destacados</span>` : ""}
-            ${cls === "now" ? `<span class="pill ok">En curso</span>` : ""}${lp}</div></div>
+            ${cls === "now" ? `<span class="pill ok">En curso</span>` : ""}${lp}
+            ${Object.keys(NOTES_A).some(k => k === noteKeyA(a) || k.startsWith(noteKeyA(a) + "-g")) ? `<span class="pill" title="Tiene guion o notas de grupo">✎ notas</span>` : ""}</div></div>
         <span class="chev" aria-hidden="true">›</span></button>
       ${open ? actBody(a) : ""}</div>`;
   }).join("") || `<div class="empty">No hay actividades en esta sala este día.</div>`;
@@ -1000,15 +1163,19 @@ function drawTimeline() {
 function liveTable(a) {
   const lr = liveR(a); if (!lr || !lr.ne) return "";
   const ev = EVBYID[a.ev], all = S.resAll.has(a.id);
-  const rows = lr.res.filter(x => x.rk || x.b || x.a).sort((x, y) => (x.rk ?? 9e9) - (y.rk ?? 9e9));
-  const shown = all ? rows : rows.slice(0, 16);
+  const rows = lr.res.filter(x => x.rk || x.b || x.a || x.t?.length).sort((x, y) => (x.rk ?? 9e9) - (y.rk ?? 9e9));
+  // people with their last attempt pending go first, then the ranking
+  const needs = Object.fromEntries(rows.map(x => [x.id, needFor(a, x)]).filter(([, n]) => n));
+  const shownAll = [...rows.filter(x => needs[x.id]), ...rows.filter(x => !needs[x.id])];
+  const shown = all ? shownAll : shownAll.slice(0, 16), hasNeed = Object.keys(needs).length > 0;
   return `<div class="results"><h4>${lr.finished ? "Resultados" : "● En directo"} · WCA Live <span class="pill">${lr.ne}/${lr.n} resultados</span>${lr.res.some(x => x.adv) ? `<span class="pill ok">${lr.res.filter(x => x.adv).length} pasan</span>` : ""}</h4>
-    <div class="tablewrap" style="border:0;border-radius:0"><table><thead><tr><th>#</th><th class="l">Competidor</th><th>Intentos</th><th>Mejor</th>${ev?.metric === "single" ? "" : "<th>Media</th>"}<th>Seed</th><th></th></tr></thead><tbody>
+    <div class="tablewrap" style="border:0;border-radius:0"><table><thead><tr><th>#</th><th class="l">Competidor</th><th>Intentos</th><th>Mejor</th>${ev?.metric === "single" ? "" : "<th>Media</th>"}${hasNeed ? "<th>Qué necesita</th>" : ""}<th>Seed</th><th></th></tr></thead><tbody>
     ${shown.map(x => { const p = PERS[x.id];
       return `<tr data-id="${x.id}" class="${x.adv ? "adv" : x.q ? "advq" : ""}"><td class="seed" style="font-size:calc(20px * var(--fz))">${x.rk ?? ""}</td>
         <td class="l"><div class="who">${av(p)}<div><div class="nm">${esc(p?.name || x.id)}</div><div class="meta">${cc(p?.iso || "")}${recPill(x.sT)}${recPill(x.aT)}</div></div></div></td>
         <td class="att">${x.t.map(v => fmtRes(a.ev, v)).join("  ")}</td><td><span class="t">${esc(fmtRes(a.ev, x.b))}</span>${x.sT ? " " + recPill(x.sT) : ""}</td>
         ${ev?.metric === "single" ? "" : `<td class="key"><span class="t">${esc(fmtRes(a.ev, x.a, true))}</span>${x.aT ? " " + recPill(x.aT) : ""}</td>`}
+        ${hasNeed ? `<td class="need">${needs[x.id] ? needs[x.id].map(([k, v]) => `<span class="nd ${v === "imposible" ? "no" : v === "asegurado" ? "ok" : ""}"><em>${k}</em> ${esc(v)}</span>`).join("") : ""}</td>` : ""}
         <td class="rk">#${seedOf(x.id, a.ev) < 99999 ? seedOf(x.id, a.ev) : "—"}</td><td>${x.adv ? `<span class="pill ok">Pasa</span>` : x.q ? `<span class="pill">Pasaría</span>` : ""}</td></tr>`; }).join("")}
     </tbody></table></div>
     ${rows.length > 16 ? `<div style="padding:8px 12px"><button class="chip" data-resall="${a.id}">${all ? "Ver solo los 16 primeros" : `Ver los ${rows.length}`}</button></div>` : ""}</div>`;
@@ -1035,13 +1202,16 @@ function actBody(a) {
   const ev = EVBYID[a.ev];
   if (!actComp(a)) {
     const q = qualifiedBox(a), lt = liveTable(a);
-    return `<div class="actbody">${lt}${q || `<div class="pending">Los grupos de esta ronda se asignan con los resultados de la ronda anterior. ${a.groups.length} grupo${a.groups.length === 1 ? "" : "s"} previsto${a.groups.length === 1 ? "" : "s"}${[...new Set(a.groups.map(g => g.stage).filter(Boolean))].length ? " en " + [...new Set(a.groups.map(g => g.stage).filter(Boolean))].join(", ") : ""}. ${LIVE.on ? "En cuanto WCA Live tenga los clasificados aparecerán aquí." : "Activa WCA Live para ver los clasificados en cuanto se publiquen."}</div>`}
+    return `<div class="actbody">${guionBox(a)}${lt}${q || `<div class="pending">Los grupos de esta ronda se asignan con los resultados de la ronda anterior. ${a.groups.length} grupo${a.groups.length === 1 ? "" : "s"} previsto${a.groups.length === 1 ? "" : "s"}${[...new Set(a.groups.map(g => g.stage).filter(Boolean))].length ? " en " + [...new Set(a.groups.map(g => g.stage).filter(Boolean))].join(", ") : ""}. ${LIVE.on ? "En cuanto WCA Live tenga los clasificados aparecerán aquí." : "Activa WCA Live para ver los clasificados en cuanto se publiquen."}</div>`}
     <div><button class="chip" data-ps="${a.ev}">Ver psych sheet de ${esc(ev?.name || a.ev)} ›</button></div></div>`;
   }
   const byStage = {};
   a.groups.forEach(g => (byStage[g.stage || "Grupos"] ||= []).push(g));
   const sel = a.groups.filter(g => S.schSel.has(g.id));
+  const cast = Object.entries(a.casters || {}).filter(([, ids]) => ids.length).sort((x, y) => x[0] - y[0]);
   return `<div class="actbody">
+    ${guionBox(a)}
+    ${cast.length ? `<div class="who2" title="Turnos de casteo asignados por la organización en la WCA"><span class="eyebrow">🎙 Castean</span>${cast.map(([n, ids]) => `<span class="pill">G${n}: ${ids.map(id => esc(shortName(id))).join(" + ")}</span>`).join("")}</div>` : ""}
     <div class="stages">${Object.entries(byStage).map(([s, gs]) => {
       const sf = gs.reduce((n, g) => n + g.feat.length, 0);
       return `<div class="stage" style="--sc:${stageColor(s === "Grupos" ? null : s)}"><h4><i></i>${esc(s)}${sf ? `<span class="pill feat">★ ${sf}</span>` : ""}</h4><div class="gcards">${gs.map(g => gCard(a, g)).join("")}</div></div>`; }).join("")}</div>
@@ -1068,7 +1238,7 @@ function gList(a, g) {
   const ids = g.comp.slice().sort((x, y) => (g.feat.includes(y) - g.feat.includes(x)) || seedOf(x, a.ev) - seedOf(y, a.ev) || name(x).localeCompare(name(y), "es"));
   return `<section class="glist" style="--sc:${stageColor(g.stage)}">
     <header><b>${esc(g.stage ? g.stage + " " : "")}G${g.n ?? ""}</b><span>${hm(g.start)}–${hm(g.end)} · ${g.comp.length} competidores${g.feat.length ? ` · ★ ${g.feat.length}` : ""}</span>
-      <button class="iconbtn" data-closeg="${g.id}" aria-label="Cerrar grupo" style="width:34px;height:34px">✕</button></header>
+      ${gNoteBtn(a, g.n)}<button class="iconbtn" data-closeg="${g.id}" aria-label="Cerrar grupo" style="width:34px;height:34px;margin-left:0">✕</button></header>${gNoteBox(a, g.n)}
     <div class="grows">${ids.map(id => {
       const p = PERS[id], r = ROW[id]?.[a.ev], f = g.feat.includes(id), hit = q.length > 1 && p?._q.includes(q);
       const lx = liveR(a)?.res?.find(x => x.id === id), lt = liveTxt(a, lx);
@@ -1077,17 +1247,17 @@ function gList(a, g) {
         ev?.champ2025?.es === id ? `<span class="pill ok">Vigente</span>` : "", p?.newcomer ? `<span class="pill new">Debutante</span>` : ""].join("");
       return `<div class="grow ${f ? "feat" : ""} ${hit ? "hit" : ""} ${lx?.adv ? "adv" : ""}" data-id="${id}" role="button" tabindex="0">
         <span class="gs">${r ? "#" + r.seed : "—"}</span>${starBtn(id)}
-        <div class="gn"><b>${esc(p?.name || id)}${marks(id).replace(/<span class="mark" title="Fijado">★<\/span>/, "")}</b><div>${badges}${recPill(lx?.sT)}${recPill(lx?.aT)}</div>${lt ? `<div class="lres">En vivo: ${esc(lt)}</div>` : ""}</div>
+        <div class="gn"><b>${esc(p?.name || id)}${marks(id).replace(/<span class="mark" title="Fijado">★<\/span>/, "")}</b><div>${badges}${recPill(lx?.sT)}${recPill(lx?.aT)}</div>${lt ? `<div class="lres">En vivo: ${esc(lt)}</div>` : ""}${needFor(a, lx) ? `<div class="lres need">Último intento → ${esc(needTxt(needFor(a, lx)))}</div>` : ""}</div>
         <span class="gpb">${r ? esc(pbOf(ev, r) || "—") : "—"}<small>${r ? (ev.metric === "single" ? "PB single" : "PB media") : "sin marca"}</small></span></div>`;
     }).join("")}</div></section>`;
 }
 
 function gTable(a, g) {
-  const ev = EVBYID[a.ev], lr = liveR(a), hasLive = lr?.res?.some(x => g.comp.includes(x.id) && (x.b || x.a)), q = norm(S.schQ.trim());
+  const ev = EVBYID[a.ev], lr = liveR(a), hasLive = lr?.res?.some(x => g.comp.includes(x.id) && (x.b || x.a || x.t?.length)), q = norm(S.schQ.trim());
   const ids = g.comp.slice().sort((x, y) => (g.feat.includes(y) - g.feat.includes(x)) || seedOf(x, a.ev) - seedOf(y, a.ev) || name(x).localeCompare(name(y), "es"));
   return `<section class="glist gtable" style="--sc:${stageColor(g.stage)}">
     <header><b>${esc(g.stage ? g.stage + " " : "")}Grupo ${g.n ?? ""}</b><span>${hm(g.start)}–${hm(g.end)} · ${g.comp.length} competidores${g.feat.length ? ` · ★ ${g.feat.length} destacados` : ""}</span>
-      <button class="iconbtn" data-closeg="${g.id}" aria-label="Cerrar grupo" style="width:34px;height:34px">✕</button></header>
+      ${gNoteBtn(a, g.n)}<button class="iconbtn" data-closeg="${g.id}" aria-label="Cerrar grupo" style="width:34px;height:34px;margin-left:0">✕</button></header>${gNoteBox(a, g.n)}
     <div class="tablewrap" style="border:0;border-radius:0"><table><thead><tr><th>Seed</th><th>ESP</th><th class="l nmh">Competidor</th>
       <th class="x2" title="Ranking nacional / mundial de su ${ev?.metric === "single" ? "single" : "media"}">NR · WR</th><th>Single</th><th>Media</th>
       <th class="x1" title="Mejor marca de los últimos 12 meses">Mejor 12 m</th><th class="x1" title="Mejora respecto a los 12 meses anteriores">Δ año</th>
@@ -1107,7 +1277,7 @@ function gTable(a, g) {
         <td class="x2 l esh" title="Historial en la final de ${esc(ev?.name || "")} del Campeonato de España${p?.iso === "ES" ? " (puestos contando solo a españoles)" : " (puesto en la clasificación general)"}">${!r ? "—" : [r.tit ? `<b style="color:var(--accent)">${r.tit}× campeón</b>` : "", r.pod && r.pod > r.tit ? `${r.pod} podio${r.pod === 1 ? "" : "s"}` : "", r.bp && !r.tit ? `Mejor puesto: ${r.bp}º${p?.iso === "ES" ? "" : " (general)"}` : ""].filter(Boolean).join(" · ") || `<span class="zero">Nunca en la final</span>`}</td>
         <td class="x3 rk">${p?.comps ?? "—"}</td><td class="x3">${p?.medals ? `<span class="m1">${p.medals[0]}</span>·<span class="m2">${p.medals[1]}</span>·<span class="m3">${p.medals[2]}</span>` : "—"}</td>
         <td class="x3 l notes">${NOTES[id] ? `<div>${esc(NOTES[id])}</div>` : `<span class="zero">—</span>`}</td>
-        ${hasLive ?`<td><span class="t">${esc(liveTxt(a, lx) || "—")}</span></td>` : ""}</tr>`;
+        ${hasLive ?`<td><span class="t">${esc(liveTxt(a, lx) || "—")}</span>${needFor(a, lx) ? `<div class="lres need">Último intento → ${esc(needTxt(needFor(a, lx)))}</div>` : ""}</td>` : ""}</tr>`;
     }).join("")}</tbody></table></div></section>`;
 }
 
@@ -1132,6 +1302,9 @@ function jumpTo(actId, grpId) {
 function schClick(e) {
   const g = e.target.closest("[data-gview]");
   if (g) { S.gview = g.dataset.gview; store.set("gview", S.gview); drawTimeline(); return; }
+  const gn = e.target.closest("[data-gnote]");
+  if (gn) { const k = gn.dataset.gnote; S.gNoteOpen.has(k) ? S.gNoteOpen.delete(k) : S.gNoteOpen.add(k); drawTimeline(); setTimeout(() => $(`textarea[data-note="${k}"]`)?.focus(), 0); return; }
+  if (e.target.closest("textarea, summary, .guion")) return;
   const t = e.target.closest("[data-act],[data-grp],[data-closeg],[data-allg],[data-featg],[data-ps],[data-jump],[data-resall],.grow,.results tr[data-id],.gtable tr[data-id]");
   if (!t || e.target.closest("[data-pin]")) return;
   if (t.dataset.act) { const id = +t.dataset.act; S.schOpen.has(id) ? S.schOpen.delete(id) : S.schOpen.add(id); drawTimeline(); }
@@ -1211,6 +1384,148 @@ $("#bigBtn").addEventListener("click", () => { const on = !root.dataset.big; if 
 $("#brandSub").textContent = `Campeonato de España 2026 · ${DATA.meta.kpis.competitors} competidores · ${DATA.meta.kpis.events} eventos`;
 async function wake() { try { await navigator.wakeLock?.request("screen"); } catch (e) {} }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wake(); }); wake();
+
+/* ---------------- fichaje: who cast each group and for how long ----------------
+   Planned casters come from the WCA ("staff-Caster" tasks); the booth marks real start/end and who actually cast.
+   Stored only on this device (localStorage "fichaje"): { "<activityCode>-g<n>": { who: [ids], start: "HH:MM", end: "HH:MM" } } */
+const NO_CAST = new Set(["444bf", "555bf", "333mbf"]);
+const FSLOTS = (() => {
+  const out = [];
+  SCH.filter(a => a.ev && !NO_CAST.has(a.ev) && (a.groups.length || a.kids?.length)).forEach(a => {
+    const ns = [...new Set([...(a.kids || []).map(k => k[1]), ...a.groups.map(g => g.n)].filter(n => n != null))].sort((x, y) => x - y);
+    ns.forEach(n => {
+      const gs = a.groups.filter(g => g.n === n);
+      const start = gs.length ? gs.map(g => g.start).sort()[0] : a.start, end = gs.length ? gs.map(g => g.end).sort().at(-1) : a.end;
+      out.push({ key: `${a.code}-g${n}`, a, n, start, end });
+    });
+  });
+  return out.sort((x, y) => x.start.localeCompare(y.start));
+})();
+const FICH = store.get("fichaje", {});
+const fsave = () => store.set("fichaje", FICH);
+// Only the four regular casters are logged (Eder, Oscar, Dani, Arián); invited competitors cast only now and then.
+const FICH_MAIN = ["2012GONZ10", "2022MENG02", "2009ORTI01", "2020NUNE01"];
+const planOf = s => (s.a.casters?.[String(s.n)] || []).filter(id => FICH_MAIN.includes(id));
+const nowHM = () => hm(new Date().toISOString());
+const toMin = t => { const [h, m] = (t || "").split(":").map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
+const slotMin = s => Math.round((Date.parse(s.end) - Date.parse(s.start)) / 60000);
+function recMin(rec) {
+  const a = toMin(rec?.start); if (a == null) return 0;
+  const b = rec.end ? toMin(rec.end) : toMin(nowHM());
+  return b == null ? 0 : Math.max(0, b - a);
+}
+const shortName = id => { const n = (PERS[id]?.name || id).replace(/\(.*?\)/g, "").trim().split(/\s+/); return n.length > 1 ? `${n[0]} ${n[1][0]}.` : n[0]; };
+function casterIds() { return FICH_MAIN.filter(id => PERS[id]); }
+function fTotals() {
+  const T = {};
+  casterIds().forEach(id => T[id] = { id, pg: 0, pm: 0, rg: 0, rm: 0, live: false });
+  FSLOTS.forEach(s => {
+    planOf(s).forEach(id => { T[id].pg++; T[id].pm += slotMin(s); });
+    const rec = FICH[s.key]; if (!rec?.start) return;
+    (rec.who || []).filter(id => T[id]).forEach(id => { T[id].rg++; T[id].rm += recMin(rec); if (!rec.end) T[id].live = true; });
+  });
+  return Object.values(T).sort((x, y) => (y.rm - x.rm) || name(x.id).localeCompare(name(y.id), "es"));
+}
+const hmm = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
+S.fDay = SDAYS.includes(dayKey(new Date().toISOString())) ? dayKey(new Date().toISOString()) : store.get("fDay", SDAYS[0]);
+S.fShowAll = false; S.fClear = 0;
+
+function viewFichaje(v) {
+  if (!FSLOTS.length) { v.innerHTML = `<h1>Fichaje</h1><p class="empty">Todavía no hay horario con grupos. Actualiza los datos cuando la organización los publique.</p>`; return; }
+  v.innerHTML = `
+    <div class="schhead"><div><div class="eyebrow">Registro de casteo · se guarda solo en este dispositivo</div><h1>Fichaje de casters</h1></div>
+      <div class="filters"><button class="fchip" id="fCsv">Descargar CSV</button><button class="fchip" id="fCopy">Copiar para Excel</button><button class="fchip" id="fClear">Borrar fichaje</button></div></div>
+    <div class="note" style="margin-top:6px">Previsto = turnos de casteo asignados por la organización en la WCA. Marca <b>▶ Empezar</b> y <b>■ Terminar</b> en cada grupo (o «✓ Según horario»), y toca los nombres para indicar quién ha casteado de verdad.</div>
+    <div class="ftot" id="ftot"></div>
+    <div class="controls">
+      <div class="toggle" role="group" aria-label="Día">${SDAYS.map(k => `<button data-fday="${k}" aria-pressed="${S.fDay === k}">${esc(dayLabel(k, { weekday: "short", day: "numeric", month: "short" }))}</button>`).join("")}</div>
+      <button class="fchip" id="fAll" aria-pressed="${S.fShowAll}">Mostrar también grupos sin casters previstos</button>
+      <span class="count" id="fcount"></span>
+    </div>
+    <div class="tl" id="flist"></div>`;
+  drawFTotals(); drawFList();
+  v.querySelectorAll("[data-fday]").forEach(b => b.addEventListener("click", () => { S.fDay = b.dataset.fday; store.set("fDay", S.fDay); viewFichaje(v); }));
+  $("#fAll").addEventListener("click", () => { S.fShowAll = !S.fShowAll; viewFichaje(v); });
+  $("#fCsv").addEventListener("click", () => {
+    const blob = new Blob(["﻿" + fTable(";")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `fichaje-casters-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  });
+  $("#fCopy").addEventListener("click", async e => {
+    try { await navigator.clipboard.writeText(fTable("\t")); e.target.textContent = "Copiado ✓"; } catch (err) { e.target.textContent = "No se pudo copiar"; }
+    setTimeout(() => e.target.textContent = "Copiar para Excel", 2500);
+  });
+  $("#fClear").addEventListener("click", e => {
+    if (Date.now() - S.fClear < 4000) { Object.keys(FICH).forEach(k => delete FICH[k]); fsave(); S.fClear = 0; viewFichaje(v); return; }
+    S.fClear = Date.now(); e.target.textContent = "¿Seguro? Toca otra vez para borrarlo todo";
+    setTimeout(() => { if ($("#fClear")) $("#fClear").textContent = "Borrar fichaje"; }, 4000);
+  });
+  v.onclick = fClick; v.onchange = fChange;
+  const live = $("#flist .frow.now"); if (live) live.scrollIntoView({ block: "center" });
+}
+
+function drawFTotals() {
+  $("#ftot").innerHTML = fTotals().map(t => `<div class="fcard ${t.live ? "on" : ""}">
+    <div class="nm">${av(PERS[t.id] || { name: name(t.id) })}<span style="min-width:0">${esc(name(t.id))}</span>${t.live ? `<span class="pill ok">● Casteando</span>` : ""}</div>
+    <div class="big">${Math.floor(t.rm / 60)}<small> h </small>${String(t.rm % 60).padStart(2, "0")}<small> min</small></div>
+    <div class="sub">${t.rg} grupo${t.rg === 1 ? "" : "s"} casteado${t.rg === 1 ? "" : "s"}</div></div>`).join("");
+  avFix();
+}
+
+function drawFList() {
+  const now = Date.now(), all = casterIds();
+  const L = FSLOTS.filter(s => dayKey(s.start) === S.fDay && (S.fShowAll || planOf(s).length || FICH[s.key]));
+  $("#fcount").textContent = `${L.length} grupos`;
+  $("#flist").innerHTML = L.map(s => {
+    // without a record yet, the planned casters are shown as marked; a tap then toggles only the tapped name
+    const rec = FICH[s.key] || {}, plan = planOf(s), who = FICH[s.key] ? (rec.who || []) : plan;
+    const st = rec.start && rec.end ? "done" : rec.start ? "run" : "";
+    const isNow = now >= Date.parse(s.start) && now < Date.parse(s.end);
+    const chips = [...new Set([...plan, ...who])].map(id => `<button class="cchip ${plan.includes(id) ? "plan" : ""}" data-fwho="${s.key}" data-id="${id}" aria-pressed="${who.includes(id)}" title="${plan.includes(id) ? "Previsto por la organización. " : ""}Toca para marcar si ha casteado este grupo">${esc(shortName(id))}</button>`).join("");
+    const extra = all.filter(id => !plan.includes(id) && !who.includes(id));
+    return `<div class="frow ${st} ${isNow ? "now" : ""}" id="f-${s.key}">
+      <div class="tm">${hm(s.start)}<small>${hm(s.end)} · ${slotMin(s)} min</small></div>
+      <div style="min-width:0"><h4 style="color:${EVC[s.a.ev] || "inherit"}">${esc(EVBYID[s.a.ev]?.name || s.a.ev)} <span style="color:var(--muted);font-size:.75em">${esc(roundTxt(s.a))} · G${s.n}</span></h4>
+        <div class="plan">${plan.length ? "Previsto: " + plan.map(id => esc(shortName(id))).join(", ") : "Sin casters previstos en la WCA"}</div></div>
+      <div class="who2">${chips || `<span class="zero">Nadie marcado</span>`}${extra.length ? `<select class="fsel" data-fadd="${s.key}" aria-label="Añadir caster"><option value="">+ otro</option>${extra.map(id => `<option value="${id}">${esc(name(id))}</option>`).join("")}</select>` : ""}</div>
+      <div class="fact">
+        ${rec.start ? `<div class="times"><input type="time" data-ft="start" data-fk="${s.key}" value="${esc(rec.start || "")}" aria-label="Inicio real">–<input type="time" data-ft="end" data-fk="${s.key}" value="${esc(rec.end || "")}" aria-label="Fin real"></div>` : ""}
+        <div class="btns">${!rec.start ? `<button class="go" data-fgo="${s.key}">▶ Empezar</button><button data-fplan="${s.key}" title="Marca el grupo como casteado con las horas previstas del horario">✓ Según horario</button>`
+          : !rec.end ? `<button class="stop" data-fstop="${s.key}">■ Terminar</button>` : `<span class="dur">${recMin(rec)} min</span><button data-fundo="${s.key}" title="Borra el registro de este grupo">↺ Deshacer</button>`}</div>
+      </div></div>`;
+  }).join("") || `<div class="empty">No hay grupos con casters previstos este día.</div>`;
+  avFix();
+}
+
+function fClick(e) {
+  const t = e.target.closest("[data-fwho],[data-fgo],[data-fstop],[data-fplan],[data-fundo]"); if (!t) return;
+  const k = t.dataset.fwho || t.dataset.fgo || t.dataset.fstop || t.dataset.fplan || t.dataset.fundo;
+  const s = FSLOTS.find(x => x.key === k); const rec = FICH[k] ||= { who: [...planOf(s)] };
+  if (t.dataset.fwho) { const id = t.dataset.id; rec.who = rec.who.includes(id) ? rec.who.filter(x => x !== id) : [...rec.who, id]; }
+  else if (t.dataset.fgo) { rec.start = nowHM(); rec.end = ""; }
+  else if (t.dataset.fstop) { rec.end = nowHM(); }
+  else if (t.dataset.fplan) { rec.start = hm(s.start); rec.end = hm(s.end); }
+  else if (t.dataset.fundo) { delete FICH[k]; }
+  if (FICH[k] && !FICH[k].start && !FICH[k].who.length) delete FICH[k];
+  fsave(); drawFTotals(); drawFList();
+}
+function fChange(e) {
+  const t = e.target;
+  if (t.dataset.fadd && t.value) { const rec = FICH[t.dataset.fadd] ||= { who: [...planOf(FSLOTS.find(x => x.key === t.dataset.fadd))] }; rec.who.push(t.value); }
+  else if (t.dataset.ft) { const rec = FICH[t.dataset.fk]; if (!rec) return; rec[t.dataset.ft] = t.value; }
+  else return;
+  fsave(); drawFTotals(); drawFList();
+}
+function fTable(sep) {
+  const q = v => sep === ";" && /[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
+  const rows = [["Día", "Hora prevista", "Evento", "Ronda", "Grupo", "Previstos (WCA)", "Han casteado", "Inicio real", "Fin real", "Minutos"]];
+  FSLOTS.forEach(s => { const rec = FICH[s.key]; if (!planOf(s).length && !rec) return;
+    rows.push([dayLabel(dayKey(s.start), { weekday: "short", day: "numeric" }), `${hm(s.start)}-${hm(s.end)}`, EVBYID[s.a.ev]?.name || s.a.ev, roundTxt(s.a), s.n,
+      planOf(s).map(name).join(", "), (rec?.who || []).map(name).join(", "), rec?.start || "", rec?.end || "", rec?.start ? recMin(rec) : ""]); });
+  rows.push([], ["Caster", "Grupos casteados", "Minutos casteados"]);
+  fTotals().forEach(t => rows.push([name(t.id), t.rg, t.rm]));
+  return rows.map(r => r.map(q).join(sep)).join("\r\n");
+}
+setInterval(() => { if ((location.hash.slice(1) || "") === "fichaje" && Object.values(FICH).some(r => r.start && !r.end) && !document.activeElement?.matches("input,select")) drawFTotals(); }, 30000);
 
 /* ---------------- tooltips: every data point explains itself on hover ----------------
    One place for all explanations: table headers by their label (cells inherit their column's text),

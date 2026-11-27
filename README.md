@@ -21,7 +21,7 @@ Todos los datos vienen de la WCA y de WCA Live.
 
 ### La pantalla
 
-- **Barra de secciones** (a la izquierda; abajo con la tablet en vertical): **Resumen · Eventos · Horario · Competidores · Palmarés**.
+- **Barra de secciones** (a la izquierda; abajo con la tablet en vertical): **Resumen · Eventos · Horario · Fichaje · Competidores · Palmarés**.
 - **Cabecera**:
   - **‹ Volver**: aparece al pasar de una vista a otra y te devuelve a donde estabas (mismo sitio, mismos grupos abiertos).
   - **Buscador**: nombre, WCA ID o país, sin preocuparte de las tildes. En el PC, la tecla `/` lo activa.
@@ -86,8 +86,40 @@ Con **WCA Live activado** (y conexión a internet):
   - Los **récords** (NR, ER, WR) se marcan en cuanto se baten.
 - **Dentro de cada grupo**: cada competidor lleva su resultado en vivo (por ejemplo, "6.21 · 3º · pasa").
 - **Segundas rondas y finales**: antes de que se publiquen sus grupos, verás la lista de **clasificados**, ordenados por su puesto en la ronda anterior. Cuando la organización publique los grupos, la app los carga sola.
+- **Qué necesita en el último intento**: cuando a alguien le falta un intento (el 5º en una media de 5, el 3º en una media de 3), sale qué tiempo necesita para **pasar** de ronda, ponerse **1º** o hacer **PB** de media. Si lo consigue haga lo que haga, sale *asegurado*; si ya no es posible, *imposible*. Esos competidores aparecen arriba de la tabla.
+  - "Pasar" solo aparece cuando hay suficientes resultados para saber dónde está el corte.
+  - No se calcula para las rondas de mejor intento (BLD) ni para Multi-BLD.
+- **🔔 Avisos**: con WCA Live activado, sale una notificación arriba a la derecha cuando hay:
+  - un **récord** (NR, ER o WR) de cualquier competidor;
+  - un **PB** de un fijado o de un favorito (top 10 del psych sheet o top 5 español), respecto a su marca de antes del campeonato;
+  - un **favorito eliminado**: un top 3 o el mejor español que no pasa de ronda.
+
+  Toca la notificación para abrir su ficha. El botón **🔔 Avisos** de la barra de directo guarda los 40 últimos. **🔇/🔊** activa un pitido; está apagado por defecto para que no se cuele en el micro. La primera vez que activas WCA Live no avisa de lo que ya había, solo de lo nuevo.
 
 Si se va internet, la app sigue mostrando lo último que descargó. **En el enlace de claude.ai WCA Live no funciona**; usa el APK o el Hub instalado en el PC.
+
+Al abrir una prueba verás también:
+- **🎙 Castean**: quién castea cada grupo, según los turnos que ha puesto la organización en la WCA.
+- **📝 Guion de la prueba**: notas libres para esa ronda (récords en juego, historias, favoritos…). Las pruebas con notas muestran **✎ notas** en su cabecera.
+- **✎ en cada grupo abierto**: notas de ese grupo (las comparten los tres escenarios del mismo número de grupo). Se queda en naranja si tiene notas.
+
+Las notas se guardan solas, solo en ese dispositivo, igual que las de los competidores.
+
+### Fichaje (registro de casteo)
+
+Para llevar la cuenta de cuánto castea cada uno. Pensado para usarse en **un solo dispositivo**, el PC de cabina: los registros se guardan solo ahí.
+
+Solo cuenta a los **cuatro casters fijos** (Eder, Oscar, Dani y Arián). Los competidores invitados, que castean de forma esporádica, no aparecen aquí, aunque sí en el «🎙 Castean» del Horario.
+
+1. **Arriba**, una tarjeta por caster con lo que ha casteado de verdad: tiempo total y número de grupos. Si está casteando en ese momento, sale **● Casteando**.
+2. **Debajo**, los grupos del día elegido. En cada uno:
+   - **▶ Empezar** al arrancar y **■ Terminar** al acabar: se apuntan las horas reales, que puedes corregir a mano.
+   - **✓ Según horario**: si se te olvidó fichar, lo marca con las horas previstas.
+   - **Quién ha casteado**: los previstos salen marcados (en verde). Toca un nombre para quitarlo o ponerlo, y usa **+ otro** si entra alguien que no estaba previsto.
+   - **↺ Deshacer** borra el registro de ese grupo.
+3. **Descargar CSV** o **Copiar para Excel** (y pegar en una hoja): sale el detalle de cada grupo y los totales por caster.
+
+Si cambias de dispositivo o borras los datos del navegador, el fichaje se pierde. Descárgalo al final de cada día.
 
 ### Competidores
 
@@ -249,6 +281,18 @@ bash actualizar.sh
 
 Al terminar verás `Listo: …`.
 
+### Solo horario, grupos y turnos de casteo (segundos)
+
+Cuando la organización publique o cambie grupos o turnos de casteo, no hace falta descargar otra vez los 339 perfiles:
+
+```bash
+curl -s -A "cubing-stats-script" "https://www.worldcubeassociation.org/api/v0/competitions/SpanishChampionship2026/wcif/public" -o tools/data/wcif.json
+python -I tools/update_schedule.py tools/data/wcif.json web/data.json
+python -I web/bundle.py
+```
+
+Después, `bash android/build_apk.sh` para el APK y vuelve a ejecutar el instalador en el PC. Con WCA Live activado, la app ya recoge estos cambios sola, aunque no lo regeneres.
+
 ### Si solo quieres actualizar la web (sin APK)
 
 Si el PC no tiene Java ni el SDK de Android, ejecuta los pasos uno a uno y omite el último:
@@ -295,6 +339,8 @@ CasterHub/
     ├── fetch_all.py           Descarga el resto de inscritos
     ├── build.py               Genera el Excel
     ├── export.py              Genera data.json para la app
+    ├── schedule.py            Horario, grupos, destacados y turnos de casteo (lo usan export y update_schedule)
+    ├── update_schedule.py     Actualiza solo horario/grupos/casteo en data.json, sin descargar perfiles
     └── data/champs/           Resultados de Ctos. de España, Europeos y Mundiales (caché)
 ```
 
