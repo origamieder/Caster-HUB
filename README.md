@@ -1,6 +1,6 @@
 # Caster Hub · Campeonato de España de Speedcubing 2026
 
-App para los casters del campeonato (5–7 de diciembre de 2026) con los datos de los 339 competidores: psych sheets, horario y grupos, resultados en directo de WCA Live, fichas de cada competidor y palmarés.
+App para los casters del campeonato (5–7 de diciembre de 2026) con los datos de los 334 competidores: psych sheets, horario y grupos, resultados en directo de WCA Live, fichas de cada competidor y palmarés.
 Todos los datos vienen de la WCA y de WCA Live.
 
 > **¿Eres caster y es tu primera vez con la app?** Empieza por la [Guía para casters](#guía-para-casters). Si solo necesitas instalarla, ve a [Usar la app](#1-usar-la-app-no-hace-falta-instalar-nada).
@@ -283,7 +283,7 @@ Al terminar verás `Listo: …`.
 
 ### Solo horario, grupos y turnos de casteo (segundos)
 
-Cuando la organización publique o cambie grupos o turnos de casteo, no hace falta descargar otra vez los 339 perfiles:
+Cuando la organización publique o cambie grupos o turnos de casteo, no hace falta descargar otra vez los 334 perfiles:
 
 ```bash
 curl -s -A "cubing-stats-script" "https://www.worldcubeassociation.org/api/v0/competitions/SpanishChampionship2026/wcif/public" -o tools/data/wcif.json
