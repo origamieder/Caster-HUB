@@ -327,6 +327,33 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
 .results table { min-width: 0; }
 .results tbody tr.adv td { background: color-mix(in srgb, var(--green) 12%, transparent); }
 .results tbody tr.advq td { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+/* cabina: every competitor of the rounds being played, big and live */
+.cab-top { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.cab-top .clock { font-family: var(--f-time); font-size: calc(34px * var(--fz)); font-weight: 700; letter-spacing: .02em; }
+.cab-top .st { color: var(--muted); font-size: calc(14px * var(--fz)); }
+.cab-top .st.err { color: var(--red); }
+.cab-alerts { display: flex; gap: 8px; flex-wrap: wrap; margin: -4px 0 14px; }
+.cab-alerts button { border: 1px solid var(--card-line); border-left: 4px solid var(--accent); background: var(--panel); color: inherit; border-radius: 10px; padding: 6px 10px; text-align: left; cursor: pointer; font-size: calc(13px * var(--fz)); }
+.cab-alerts button.rec { border-left-color: var(--red); } .cab-alerts button.pb { border-left-color: var(--green); }
+.cab-alerts button small { color: var(--muted); margin-right: 6px; font-family: var(--f-time); }
+.cab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 760px), 1fr)); gap: 16px; align-items: start; }
+.cab-round h4 { flex-wrap: wrap; gap: 8px; }
+.cab-round h4 .sub { font-family: var(--f-body); text-transform: none; font-size: calc(13px * var(--fz)); color: var(--muted); font-weight: 400; }
+.cab-now { padding: 8px 12px; border-bottom: 1px solid var(--card-line); display: flex; gap: 6px 10px; flex-wrap: wrap; align-items: baseline; font-size: calc(14px * var(--fz)); }
+.cab-now b { font-family: var(--f-display); text-transform: uppercase; }
+.cab-round table { font-size: calc(16px * var(--fz)); }
+.cab-round td, .cab-round th { padding: 6px 8px; }
+.cab-round td.rkc { font-family: var(--f-time); font-weight: 700; font-size: calc(20px * var(--fz)); text-align: center; }
+.cab-round td .t { font-family: var(--f-time); font-weight: 700; }
+.cab-round td.esp { font-family: var(--f-time); color: var(--muted); text-align: center; }
+.cab-round td.esp.gold { color: var(--accent); font-weight: 700; }
+.cab-round tr.oncomp td:first-child { box-shadow: inset 4px 0 0 var(--accent); }
+.cab-round tr.pinned .nm::before { content: "★ "; color: var(--accent); }
+.cab-round tr.pend td { color: var(--muted); }
+.cab-round tr { cursor: pointer; }
+.cab-round tr.sep td { background: var(--panel2); color: var(--muted); font-size: calc(13px * var(--fz)); cursor: default; text-transform: uppercase; letter-spacing: .04em; }
+.pill.pb { background: var(--green); color: #fff; border: 0; }
+.cab-empty { padding: 30px; text-align: center; color: var(--muted); }
 .results td.att { font-family: var(--f-time); color: var(--muted); font-size: calc(13px * var(--fz)); white-space: nowrap; }
 .results td .t { font-weight: 700; }
 .glist { border: 1px solid var(--card-line); border-radius: 12px; overflow: hidden; background: var(--panel); border-top: 4px solid var(--sc); }
@@ -454,6 +481,7 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
     border-right: 0; border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(0,0,0,.18);
     padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .navbtn { flex: 1; max-width: 180px; width: auto; font-size: calc(12px * var(--fz)); }
+  @media (max-width: 560px) { .rail { gap: 0; padding-left: 4px; padding-right: 4px; } .navbtn { min-width: 0; padding-inline: 0; font-size: 9.5px; letter-spacing: -.01em; } .navbtn svg { width: 21px; height: 21px; } }
   .logo, .rail .spacer { display: none; }
   .view { padding-bottom: calc(var(--barh) + 28px + env(safe-area-inset-bottom, 0px)); }
   .view, .topbar { padding-left: max(16px, env(safe-area-inset-left, 0px)); }
@@ -479,6 +507,7 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
     <button class="navbtn" data-nav="inicio"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Resumen</button>
     <button class="navbtn" data-nav="evento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>Eventos</button>
     <button class="navbtn" data-nav="horario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h3M7.5 17h3M13.5 13.5h3"/></svg>Horario</button>
+    <button class="navbtn" data-nav="cabina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.2 18.8a9.6 9.6 0 0 1 0-13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/></svg>Cabina</button>
     <button class="navbtn" data-nav="fichaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4.5M8.5 21.5h7"/></svg>Fichaje</button>
     <button class="navbtn" data-nav="competidores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3.2-2-5.6-5-6.3"/></svg>Competidores</button>
     <button class="navbtn" data-nav="palmares"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Palmarés</button>
@@ -656,7 +685,7 @@ function render(force) {
   document.querySelectorAll("[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === sec ? "page" : "false"));
   if (sec !== "c") store.set("lastSec", sec);
   v.scrollTop = 0; v.onclick = null; v.onchange = null; v.oninput = null;
-  ({ inicio: viewHome, evento: viewEvent, horario: viewSchedule, fichaje: viewFichaje, competidores: viewPeople, palmares: viewPal }[sec] || viewHome)(v);
+  ({ inicio: viewHome, evento: viewEvent, horario: viewSchedule, cabina: viewCabina, fichaje: viewFichaje, competidores: viewPeople, palmares: viewPal }[sec] || viewHome)(v);
   avFix();
   if (back && SCROLL[h]) v.scrollTop = SCROLL[h];
   $("#backBtn").hidden = !NAVST.length;
@@ -1034,6 +1063,7 @@ async function liveRefresh(force) {
   LIVE.busy = false; liveSchedule();
   // don't wipe a note being typed in the timeline: redraw on the next refresh instead
   if ((location.hash.slice(1) || "").startsWith("horario")) { drawLiveBar(); if (!document.activeElement?.matches("#tl textarea")) drawTimeline(); }
+  if ((location.hash.slice(1) || "") === "cabina") drawCabina();
 }
 function drawLiveBar() {
   const box = $("#livebar"); if (!box) return;
@@ -1061,7 +1091,7 @@ function drawLiveBar() {
 }
 // Polling pace: as fast as is reasonable while a round is being played, slower when nothing is happening,
 // gentler in the background, and backing off (up to 1 min) while there is no connection.
-const hms = iso => new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+const hms = iso => new Date(iso).toLocaleTimeString("es-ES", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit" });
 function livePeriod() {
   if (LIVE.fails) return Math.min(60e3, 5e3 * 2 ** (LIVE.fails - 1));
   const playing = Object.values(LIVE.rounds).some(r => r.active || (r.open && !r.finished && r.ne > 0));
@@ -1280,6 +1310,94 @@ function liveTable(a) {
     </tbody></table></div>
     ${rows.length > 16 ? `<div style="padding:8px 12px"><button class="chip" data-resall="${a.id}">${all ? "Ver solo los 16 primeros" : `Ver los ${rows.length}`}</button></div>` : ""}</div>`;
 }
+
+/* ---------------- cabina: all competitors of the rounds being played, live ---------------- */
+S.cabAll = store.get("cabAll", true);   // true: everyone in the round; false: only those with a result
+function cabRounds() {
+  const now = Date.now(), seen = new Set(), out = [];
+  const add = a => { const k = `${a.ev}-r${a.round}`; if (!a.ev || !a.round || seen.has(k)) return; seen.add(k); out.push(a); };
+  // 1) rounds WCA Live says are being played, 2) rounds on the schedule right now (10 min margin)
+  SCH.filter(a => { const lr = liveR(a); return lr && !lr.finished && (lr.active || lr.ne > 0); }).forEach(add);
+  SCH.filter(a => a.ev && Date.parse(a.start) - 10 * 60e3 <= now && now <= Date.parse(a.end) + 10 * 60e3).forEach(add);
+  if (out.length) return { list: out, why: "" };
+  // nothing on: the next round and the last one played
+  const next = SCH.filter(a => a.ev && Date.parse(a.start) > now).sort((x, y) => Date.parse(x.start) - Date.parse(y.start))[0];
+  const last = SCH.filter(a => a.ev && Date.parse(a.end) < now).sort((x, y) => Date.parse(y.end) - Date.parse(x.end))[0];
+  [next, last].filter(Boolean).forEach(add);
+  return { list: out, why: next ? `Ahora no hay ninguna ronda en juego. Siguiente: ${actTitle(next)} · ${roundTxt(next)} a las ${hm(next.start)}${dayKey(next.start) !== dayKey(new Date().toISOString()) ? ` (${dayLabel(dayKey(next.start), { weekday: "long" })})` : ""}.` : "El campeonato ha terminado." };
+}
+function cabRound(a) {
+  const ev = EVBYID[a.ev], lr = liveR(a), now = Date.now(), single = ev?.metric === "single";
+  const grp = {}; a.groups.forEach(g => g.comp.forEach(id => grp[id] = g.n));
+  const onNow = new Set(), nowG = a.groups.filter(g => Date.parse(g.start) <= now && now < Date.parse(g.end));
+  nowG.forEach(g => g.comp.forEach(id => onNow.add(id)));
+  const nextG = a.groups.filter(g => Date.parse(g.start) > now).sort((x, y) => Date.parse(x.start) - Date.parse(y.start))[0];
+  const res = lr?.res || [], has = x => x.rk || x.b || x.a || x.t?.some(v => v);
+  const ranked = res.filter(has).sort((x, y) => (x.rk ?? 9e9) - (y.rk ?? 9e9));
+  // everyone in the round: WCA Live's list once the round is open, else the published groups
+  const ids = new Set(res.map(x => x.id)); a.groups.forEach(g => g.comp.forEach(id => ids.add(id)));
+  const doneIds = new Set(ranked.map(x => x.id));
+  const pending = [...ids].filter(id => !doneIds.has(id) && PERS[id])
+    .sort((x, y) => (onNow.has(y) - onNow.has(x)) || ((grp[x] ?? 99) - (grp[y] ?? 99)) || seedOf(x, a.ev) - seedOf(y, a.ev));
+  let esp = 0; const espRk = {}; ranked.forEach(x => { if (PERS[x.id]?.iso === "ES") espRk[x.id] = ++esp; });
+  const needs = Object.fromEntries(ranked.map(x => [x.id, needFor(a, x)]).filter(([, n]) => n)), hasNeed = Object.keys(needs).length > 0;
+  const pbS = id => centis(ROW[id]?.[a.ev]?.pbS), pbA = id => centis(ROW[id]?.[a.ev]?.pbA);
+  const isFinal = a.round === LASTR[a.ev];
+  const cols = 6 + (single ? 0 : 1) + (hasNeed ? 1 : 0);
+  const row = x => { const p = PERS[x.id], cls = [x.adv ? "adv" : x.q ? "advq" : "", onNow.has(x.id) ? "oncomp" : "", PINS.has(x.id) ? "pinned" : ""].join(" ");
+    const pbs = x.b > 0 && pbS(x.id) && x.b < pbS(x.id), pba = x.a > 0 && pbA(x.id) && x.a < pbA(x.id);
+    return `<tr data-id="${x.id}" class="${cls}"><td class="rkc">${x.rk ?? ""}</td>
+      <td class="l"><div class="who">${av(p)}<div><div class="nm">${esc(p?.name || x.id)}</div><div class="meta">${cc(p?.iso || "")}${grp[x.id] ? ` G${grp[x.id]}` : ""} · seed #${seedOf(x.id, a.ev) < 99999 ? seedOf(x.id, a.ev) : "—"}</div></div></div></td>
+      <td class="esp ${isFinal && espRk[x.id] === 1 ? "gold" : ""}" title="Puesto entre los españoles">${espRk[x.id] ? espRk[x.id] + "º" : ""}</td>
+      <td class="att">${(x.t || []).map(v => fmtRes(a.ev, v)).join("  ")}</td>
+      <td><span class="t">${esc(fmtRes(a.ev, x.b))}</span> ${recPill(x.sT)}${pbs && !x.sT ? `<span class="pill pb">PB</span>` : ""}</td>
+      ${single ? "" : `<td class="key"><span class="t">${esc(fmtRes(a.ev, x.a, true))}</span> ${recPill(x.aT)}${pba && !x.aT ? `<span class="pill pb">PB</span>` : ""}</td>`}
+      ${hasNeed ? `<td class="need">${needs[x.id] ? needs[x.id].map(([k, v]) => `<span class="nd ${v === "imposible" ? "no" : v === "asegurado" ? "ok" : ""}"><em>${k}</em> ${esc(v)}</span>`).join("") : ""}</td>` : ""}
+      <td>${x.adv ? `<span class="pill ok">Pasa</span>` : x.q ? `<span class="pill">Pasaría</span>` : ""}</td></tr>`; };
+  const pend = id => { const p = PERS[id], r = ROW[id]?.[a.ev];
+    return `<tr data-id="${id}" class="pend ${onNow.has(id) ? "oncomp" : ""} ${PINS.has(id) ? "pinned" : ""}"><td class="rkc">${onNow.has(id) ? "●" : ""}</td>
+      <td class="l"><div class="who">${av(p)}<div><div class="nm">${esc(p?.name || id)}</div><div class="meta">${cc(p?.iso || "")}${grp[id] ? ` G${grp[id]}` : ""} · seed #${seedOf(id, a.ev) < 99999 ? seedOf(id, a.ev) : "—"}</div></div></div></td>
+      <td></td><td class="att">${onNow.has(id) ? "compitiendo ahora" : grp[id] ? `grupo ${grp[id]}` : "pendiente"}</td>
+      <td>${r?.pbS ? `<span class="t">${esc(r.pbS)}</span> <small>PB</small>` : p?.newcomer ? `<span class="pill new">Debutante</span>` : ""}</td>
+      ${single ? "" : `<td>${r?.pbA ? `<span class="t">${esc(r.pbA)}</span> <small>PB</small>` : ""}</td>`}${hasNeed ? "<td></td>" : ""}<td></td></tr>`; };
+  const status = !lr ? `<span class="pill">Sin datos de WCA Live</span>` : lr.finished ? `<span class="pill ok">Terminada</span>` : lr.ne ? `<span class="pill live-on">● En directo</span>` : lr.open ? `<span class="pill">Abierta</span>` : `<span class="pill">Aún no empieza</span>`;
+  const gTxt = g => `${g.stage ? esc(g.stage) + " " : ""}G${g.n} (${hm(g.start)}–${hm(g.end)})`;
+  return `<section class="results cab-round"><h4>${esc(actTitle(a))} · ${esc(roundTxt(a))} ${status}
+      ${lr ? `<span class="pill">${lr.ne}/${lr.n || ids.size} resultados</span>` : ""}${a.adv ? `<span class="pill">${esc(advTxt(a.adv))}</span>` : ""}
+      <span class="sub">${hm(a.start)}–${hm(a.end)} · ${esc(a.room || "")}</span></h4>
+    ${nowG.length || nextG ? `<div class="cab-now">${nowG.length ? `<b>Compitiendo ahora</b> ${nowG.map(gTxt).join(" · ")}` : ""}${nextG ? `<span style="margin-left:${nowG.length ? "12px" : "0"}"><b>Siguiente</b> ${gTxt(nextG)}</span>` : ""}</div>` : ""}
+    <div class="tablewrap" style="border:0;border-radius:0"><table><thead><tr><th>#</th><th class="l">Competidor</th><th title="Puesto entre los españoles">ESP</th><th>Intentos</th><th>Mejor</th>${single ? "" : "<th>Media</th>"}${hasNeed ? "<th>Qué necesita</th>" : ""}<th></th></tr></thead><tbody>
+      ${ranked.map(row).join("") || `<tr class="sep"><td colspan="${cols}">Todavía no hay resultados</td></tr>`}
+      ${S.cabAll && pending.length ? `<tr class="sep"><td colspan="${cols}">Sin resultado todavía · ${pending.length}</td></tr>${pending.map(pend).join("")}` : ""}
+    </tbody></table></div></section>`;
+}
+function viewCabina(v) {
+  v.innerHTML = `<div class="cab-top"><h1 style="margin:0">Cabina</h1><span class="clock" id="cabClock"></span><span class="st" id="cabSt"></span>
+      <span style="flex:1"></span>
+      <button class="chip" id="cabAll" aria-pressed="${S.cabAll}">${S.cabAll ? "Todos los competidores" : "Solo con resultado"}</button>
+      <button class="chip" id="cabNow">Actualizar ahora</button></div>
+    <div class="cab-alerts" id="cabAlerts"></div><div id="cabBody"></div>`;
+  $("#cabAll").onclick = () => { S.cabAll = !S.cabAll; store.set("cabAll", S.cabAll); viewCabina(v); };
+  $("#cabNow").onclick = () => liveRefresh(true);
+  v.onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) openProfile(tr.dataset.id); const al = e.target.closest("[data-alid]"); if (al) openProfile(al.dataset.alid); };
+  drawCabina();
+}
+function drawCabina() {
+  const body = $("#cabBody"); if (!body) return;
+  const v = $("#view"), y = v.scrollTop;
+  $("#cabSt").className = "st" + (LIVE.err ? " err" : "");
+  $("#cabSt").textContent = !LIVE.on ? "WCA Live en pausa (actívalo en Horario)" : LIVE.err ? LIVE.err : LIVE.at ? `● En directo · actualizado ${hms(LIVE.at)} · cada ${Math.round(livePeriod() / 1000)} s` : "Conectando con WCA Live…";
+  $("#cabAlerts").innerHTML = ALERTS.slice(0, 4).map(al => `<button class="${al.kind}" data-alid="${esc(al.pid)}"><small>${hm(al.at)}</small><b>${esc(al.title)}</b> · ${esc(al.text)}</button>`).join("");
+  const { list, why } = cabRounds();
+  body.innerHTML = (why ? `<p class="note" style="margin:0 0 12px">${esc(why)}</p>` : "") +
+    (list.length ? `<div class="cab-grid">${list.map(cabRound).join("")}</div>` : `<div class="cab-empty">No hay rondas.</div>`);
+  avFix(); v.scrollTop = y;
+}
+setInterval(() => {
+  if ((location.hash.slice(1) || "") !== "cabina") return;
+  const c = $("#cabClock"); if (c) c.textContent = new Date().toLocaleTimeString("es-ES", { timeZone: TZ, hour: "2-digit", minute: "2-digit", second: "2-digit" });
+}, 1000);
+setInterval(() => { if ((location.hash.slice(1) || "") === "cabina") drawCabina(); }, 30000);   // current group changes with the clock
 
 function qualifiedBox(a) {
   // Who is in this round before groups are published: the round's own WCA Live list once it opens,

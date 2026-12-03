@@ -21,7 +21,7 @@ Todos los datos vienen de la WCA y de WCA Live.
 
 ### La pantalla
 
-- **Barra de secciones** (a la izquierda; abajo con la tablet en vertical): **Resumen · Eventos · Horario · Fichaje · Competidores · Palmarés**.
+- **Barra de secciones** (a la izquierda; abajo con la tablet en vertical): **Resumen · Eventos · Horario · Cabina · Fichaje · Competidores · Palmarés**.
 - **Cabecera**:
   - **‹ Volver**: aparece al pasar de una vista a otra y te devuelve a donde estabas (mismo sitio, mismos grupos abiertos).
   - **Buscador**: nombre, WCA ID o país, sin preocuparte de las tildes. En el PC, la tecla `/` lo activa.
@@ -107,6 +107,22 @@ Al abrir una prueba verás también:
 - **✎ en cada grupo abierto**: notas de ese grupo (las comparten los tres escenarios del mismo número de grupo). Se queda en naranja si tiene notas.
 
 Las notas se guardan solas, solo en ese dispositivo, igual que las de los competidores.
+
+### Cabina (todos los competidores en directo)
+
+Pantalla pensada para tenerla delante mientras narras. Se actualiza sola con cada consulta a WCA Live (cada 8 s con una ronda en juego).
+
+- **Reloj** grande y estado de la conexión con WCA Live.
+- Los **4 últimos avisos** (récords, PBs, favoritos eliminados). Tócalos para abrir la ficha.
+- Una tabla por cada **ronda en juego** (si hay dos a la vez, salen las dos), con **todos los competidores**:
+  - primero los que ya tienen resultado, por puesto: intentos, mejor, media, **récords**, **PB** respecto a su marca de antes del campeonato, si **pasa / pasaría** y **qué necesita** en el último intento;
+  - columna **ESP**: su puesto **entre los españoles**. En la final, el 1º español (el campeón de España provisional) sale resaltado;
+  - después, los que **aún no tienen resultado**: primero los que están **compitiendo ahora** (marcados a la izquierda), luego por grupo, con su PB.
+- Arriba de cada tabla, los grupos que compiten **ahora** y el **siguiente**.
+- Los fijados llevan ★. Toca a cualquiera para abrir su ficha.
+- **Todos los competidores / Solo con resultado** oculta o muestra los que aún no han competido.
+
+Si no hay ninguna ronda en juego, muestra la siguiente y la última que se disputó.
 
 ### Fichaje (registro de casteo)
 
