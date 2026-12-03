@@ -526,10 +526,31 @@ const EVBYID = Object.fromEntries(DATA.events.map(e => [e.id, e]));
 const PERS = Object.fromEntries(DATA.persons.map(p => [p.id, p]));
 const ROW = {}; DATA.events.forEach(e => e.rows.forEach(r => (ROW[r.id] ||= {})[e.id] = r));
 const COUNTRY = {}; DATA.persons.forEach(p => { if (p.country) COUNTRY[p.iso] = p.country; });
-DATA.persons.forEach(p => { p.country ||= COUNTRY[p.iso] || p.iso; p._q = norm(p.name + " " + p.id + " " + p.country);
+const CNAME = (() => { try { const d = new Intl.DisplayNames(["es"], { type: "region" }); return iso => d.of(iso); } catch (e) { return iso => iso; } })();
+function prepPerson(p) { p.country ||= COUNTRY[p.iso] || CNAME(p.iso) || p.iso; p._q = norm(p.name + " " + p.id + " " + p.country);
   p._titles = (p.es?.pod || []).filter(x => x[2] === 1).length; p._intl = (p.eu?.pod?.length || 0) + (p.wc?.pod?.length || 0);
   p._medals = p.medals ? p.medals[0] + p.medals[1] + p.medals[2] : 0;
-  p._bestSeed = p.seeds ? Math.min(99999, ...Object.values(p.seeds).map(s => s[0] || 99999)) : 99999; });
+  p._bestSeed = p.seeds ? Math.min(99999, ...Object.values(p.seeds).map(s => s[0] || 99999)) : 99999; }
+DATA.persons.forEach(prepPerson);
+/* Live roster: the list of competitors follows the WCA registrations (public WCIF), so late sign-ups appear
+   (without previous stats until the data is regenerated), withdrawals disappear and event changes are picked up.
+   The last roster seen is kept on the device, so it is still right offline / after a restart. */
+const BASE_PERSONS = DATA.persons.slice();
+function applyRoster(r) {
+  if (!r?.list?.length) return false;
+  const byRid = Object.fromEntries(BASE_PERSONS.concat(Object.values(PERS)).map(p => [p.rid, p]));
+  const next = r.list.map(x => {
+    let p = byRid[x.rid];
+    if (!p) { p = { name: x.name, iso: x.iso, gender: x.gender, events: x.events, avatar: x.avatar, rid: x.rid, id: x.wcaId || `NEW${x.rid}`, newcomer: !x.wcaId, late: true }; prepPerson(p); PERS[p.id] = p; }
+    else if (x.events.join() !== p.events.join()) p.events = x.events;
+    return p;
+  });
+  DATA.persons.splice(0, DATA.persons.length, ...next);
+  DATA.meta.kpis.competitors = next.length; DATA.meta.kpis.newcomers = next.filter(p => p.newcomer).length;
+  DATA.meta.kpis.countries = new Set(next.map(p => p.iso)).size;
+  return true;
+}
+applyRoster(store.get("liveRoster", null));
 const ES = { a: "Media", s: "Single" };
 const initials = n => n.replace(/\(.*?\)/g, "").trim().split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join("").toUpperCase();
 const av = p => `<span class="av">${p.avatar ? `<img src="${esc(p.avatar)}" alt="" loading="lazy" onerror="this.remove()">` : ""}${esc(initials(p.name))}</span>`;
@@ -936,7 +957,8 @@ S.schRoom = "all"; S.schOpen = new Set(); S.schSel = new Set(); S.schQ = ""; S.r
 /* ---- WCA Live: results, advancing and records as they are entered; WCIF: new group assignments ---- */
 const COMP_WCA = "SpanishChampionship2026";
 const RID = Object.fromEntries(DATA.persons.map(p => [p.rid, p.id]));
-const LIVE = { on: store.get("liveOn", false), comp: store.get("liveComp", null), rounds: store.get("liveRounds", {}), at: store.get("liveAt", null), err: "", busy: false, wcifAt: 0 };
+// Always on by default ("livePaused" only if the caster pauses it); the old opt-in "liveOn" flag is ignored
+const LIVE = { on: !store.get("livePaused", false), comp: store.get("liveComp", null), rounds: store.get("liveRounds", {}), at: store.get("liveAt", null), err: "", busy: false, wcifAt: 0, fails: 0, timer: 0, next: 0 };
 function applyAsg(s) {
   if (!s) return;
   SCH.forEach(a => {
@@ -957,11 +979,14 @@ function fmtRes(ev, v, avg) {
   const s = v / 100; return s >= 60 ? `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, "0")}` : s.toFixed(2);
 }
 async function gql(query) {
-  const r = await fetch("https://live.worldcubeassociation.org/api", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query }) });
-  const j = await r.json(); if (j.errors) throw new Error(j.errors[0].message); return j.data;
+  const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 12000);
+  try {
+    const r = await fetch("https://live.worldcubeassociation.org/api", { method: "POST", cache: "no-store", signal: ctl.signal, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query }) });
+    const j = await r.json(); if (j.errors) throw new Error(j.errors[0].message); return j.data;
+  } catch (e) { throw e.name === "AbortError" ? new Error("network timeout") : e; } finally { clearTimeout(to); }
 }
 async function refreshAsg() {
-  const w = await (await fetch(`https://www.worldcubeassociation.org/api/v0/competitions/${COMP_WCA}/wcif/public`)).json();
+  const w = await (await fetch(`https://www.worldcubeassociation.org/api/v0/competitions/${COMP_WCA}/wcif/public`, { cache: "no-store" })).json();
   const uid = {}, asg = {}, feat = {}, cast = {};
   w.persons.forEach(p => { const id = RID[p.registrantId]; if (!id) return; if (p.wcaUserId) uid[p.wcaUserId] = id;
     (p.assignments || []).forEach(x => { const c = (x.assignmentCode || "").toLowerCase();
@@ -970,6 +995,19 @@ async function refreshAsg() {
     const f = (g.extensions || []).find(e => e.id === "groupifier.ActivityConfig")?.data?.featuredCompetitorWcaUserIds;
     if (f?.length) feat[g.id] = f.map(u => uid[u]).filter(Boolean); }))));
   const s = { asg, feat, cast }; applyAsg(s); store.set("liveAsg", s);
+  const list = (w.persons || []).filter(p => p.registration?.status === "accepted" && p.registration.isCompeting !== false)
+    .map(p => ({ rid: p.registrantId, name: p.name, iso: p.countryIso2, gender: p.gender, wcaId: p.wcaId || null, avatar: p.avatar?.thumbUrl || null, events: p.registration.eventIds || [] }));
+  if (list.length) {
+    const before = DATA.persons.map(p => p.rid + ":" + p.events.join()).join("|");
+    store.set("liveRoster", { at: new Date().toISOString(), list }); applyRoster({ list });
+    DATA.persons.forEach(p => RID[p.rid] = p.id);
+    if (DATA.persons.map(p => p.rid + ":" + p.events.join()).join("|") !== before) rosterChanged();
+  }
+}
+function rosterChanged() {
+  $("#brandSub").textContent = `Campeonato de España 2026 · ${DATA.meta.kpis.competitors} competidores · ${DATA.meta.kpis.events} eventos`;
+  const r = location.hash.slice(1) || "inicio";
+  if ((r === "competidores" || r === "inicio") && !document.activeElement?.matches("input,textarea,select")) { const v = $("#view"), y = v.scrollTop; render(true); v.scrollTop = y; }
 }
 async function liveRefresh(force) {
   if (LIVE.busy) return; LIVE.busy = true; LIVE.err = ""; drawLiveBar();
@@ -985,41 +1023,61 @@ async function liveRefresh(force) {
       const key = `${ce.event.id}-r${r.number}`, old = LIVE.rounds[key];
       const meta = { id: r.id, open: r.open, finished: r.finished, active: r.active, n: r.numResults, ne: r.numEnteredResults };
       if (!(r.open || r.finished) || !r.numResults) { LIVE.rounds[key] = { ...meta, res: [] }; continue; }
-      if (force || !old || old.ne !== meta.ne || old.n !== meta.n || old.finished !== meta.finished || !old.res?.length) todo.push([key, meta]);
+      const playing = r.active || (r.open && !r.finished && r.numEnteredResults > 0);
+      if (force || playing || !old || old.ne !== meta.ne || old.n !== meta.n || old.finished !== meta.finished || !old.res?.length) todo.push([key, meta]);
       else LIVE.rounds[key] = { ...old, ...meta };
     }
-    for (let i = 0; i < todo.length; i += 3) await Promise.all(todo.slice(i, i + 3).map(async ([key, meta]) => {
+    for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(async ([key, meta]) => {
       const rd = await gql(`{ round(id: "${meta.id}") { results { ranking advancing advancingQuestionable best average singleRecordTag averageRecordTag attempts { result } person { registrantId } } } }`);
       LIVE.rounds[key] = { ...meta, res: rd.round.results.map(x => ({ id: RID[x.person.registrantId], rk: x.ranking, adv: x.advancing, q: x.advancingQuestionable,
         b: x.best, a: x.average, sT: x.singleRecordTag, aT: x.averageRecordTag, t: x.attempts.map(y => y.result) })).filter(x => x.id) };
     }));
-    if (force || Date.now() - LIVE.wcifAt > 5 * 60e3) { await refreshAsg(); LIVE.wcifAt = Date.now(); }
+    if (force || Date.now() - LIVE.wcifAt > 60e3) { LIVE.wcifAt = Date.now(); await refreshAsg().catch(() => { LIVE.wcifAt -= 30e3; }); }   // groups + competitor list: every minute, retry in 30 s if it fails
     liveAlerts();
-    LIVE.at = new Date().toISOString(); store.set("liveRounds", LIVE.rounds); store.set("liveAt", LIVE.at);
+    LIVE.at = new Date().toISOString(); store.set("liveRounds", LIVE.rounds); store.set("liveAt", LIVE.at); LIVE.fails = 0;
   } catch (e) {
+    LIVE.fails++;
     LIVE.err = /fetch|network|load failed|blocked|refused/i.test(String(e)) ? "No se puede conectar con WCA Live: sin internet, o esta versión no permite conexiones externas (usa el APK o el HTML local)." : String(e.message || e);
   }
-  LIVE.busy = false;
+  LIVE.busy = false; liveSchedule();
   // don't wipe a note being typed in the timeline: redraw on the next refresh instead
   if ((location.hash.slice(1) || "").startsWith("horario")) { drawLiveBar(); if (!document.activeElement?.matches("#tl textarea")) drawTimeline(); }
 }
 function drawLiveBar() {
   const box = $("#livebar"); if (!box) return;
-  box.innerHTML = `<button class="chip ${LIVE.on ? "live-on" : ""}" id="liveBtn" aria-pressed="${LIVE.on}">${LIVE.on ? "● En directo (cada minuto)" : "○ Activar WCA Live"}</button>
+  box.innerHTML = `<button class="chip ${LIVE.on ? "live-on" : ""}" id="liveBtn" aria-pressed="${LIVE.on}">${LIVE.on ? `● En directo (cada ${Math.round(livePeriod() / 1000)} s)` : "Ⅱ WCA Live en pausa · reanudar"}</button>
     <button class="chip" id="liveNow" ${LIVE.busy ? "disabled" : ""}>${LIVE.busy ? "Actualizando…" : "Actualizar ahora"}</button>
-    <span>${LIVE.at ? `Última actualización ${hm(LIVE.at)} · resultados de WCA Live y grupos de la WCA` : "Resultados, clasificados y récords de WCA Live a medida que se suben"}</span>
+    <span>${LIVE.at ? `Última actualización ${hms(LIVE.at)} · resultados de WCA Live; grupos y ${DATA.persons.length} inscritos de la WCA` : "Resultados, clasificados y récords de WCA Live a medida que se suben"}</span>
     ${LIVE.err ? `<span class="err">${esc(LIVE.err)}</span>` : ""}
     <button class="chip" id="alertsBtn" aria-pressed="${!!S.showAlerts}" title="Récords, PBs de fijados y favoritos, y favoritos eliminados">🔔 Avisos${ALERTS.length ? ` (${ALERTS.length})` : ""}</button>
     <button class="chip" id="soundBtn" aria-pressed="${soundOn}" title="Pitido al llegar un aviso (cuidado con el micro en directo)">${soundOn ? "🔊 Sonido" : "🔇 Sin sonido"}</button>
     ${S.showAlerts ? `<div class="alertlog">${ALERTS.length ? ALERTS.map(al => `<button class="alrow ${al.kind}" data-alid="${esc(al.pid)}"><span class="t">${hm(al.at)}</span><b>${esc(al.title)}</b><span>${esc(al.text)}</span></button>`).join("") : `<span class="zero">Todavía no hay avisos. Llegarán aquí y como notificación arriba a la derecha.</span>`}</div>` : ""}`;
-  $("#liveBtn").onclick = () => { LIVE.on = !LIVE.on; store.set("liveOn", LIVE.on); if (LIVE.on) liveRefresh(); else drawLiveBar(); };
+  $("#liveBtn").title = LIVE.on ? "Se conecta solo a WCA Live. Pulsa para pausar" : "Pulsa para volver a conectar con WCA Live";
+  $("#liveBtn").onclick = () => { LIVE.on = !LIVE.on; store.set("livePaused", !LIVE.on); if (LIVE.on) liveRefresh(true); else { clearTimeout(LIVE.timer); drawLiveBar(); } };
   $("#liveNow").onclick = () => liveRefresh(true);
   $("#alertsBtn").onclick = () => { S.showAlerts = !S.showAlerts; drawLiveBar(); };
   $("#soundBtn").onclick = () => { soundOn = !soundOn; store.set("liveSound", soundOn); drawLiveBar(); if (soundOn) beep(); };
   box.querySelectorAll("[data-alid]").forEach(b => b.onclick = () => openProfile(b.dataset.alid));
 }
-setInterval(() => { if (LIVE.on && document.visibilityState === "visible") liveRefresh(); }, 60000);
-if (LIVE.on) setTimeout(() => liveRefresh(), 1500);
+// Polling pace: as fast as is reasonable while a round is being played, slower when nothing is happening,
+// gentler in the background, and backing off (up to 1 min) while there is no connection.
+const hms = iso => new Date(iso).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+function livePeriod() {
+  if (LIVE.fails) return Math.min(60e3, 5e3 * 2 ** (LIVE.fails - 1));
+  const playing = Object.values(LIVE.rounds).some(r => r.active || (r.open && !r.finished && r.ne > 0));
+  const now = Date.now(), onDuty = SCH.some(a => a.ev && Date.parse(a.start) - 30 * 60e3 <= now && now <= Date.parse(a.end) + 30 * 60e3);
+  const base = playing ? 8e3 : onDuty ? 15e3 : 60e3;
+  return document.visibilityState === "visible" ? base : Math.max(base, 30e3);
+}
+function liveSchedule(ms = livePeriod()) {
+  clearTimeout(LIVE.timer); if (!LIVE.on) return;
+  LIVE.next = Date.now() + ms; LIVE.timer = setTimeout(() => liveRefresh(), ms);
+}
+// Back on screen or back online: fetch right away instead of waiting for the next tick
+document.addEventListener("visibilitychange", () => { if (LIVE.on && document.visibilityState === "visible" && LIVE.next - Date.now() > 2e3) liveRefresh(); });
+window.addEventListener("online", () => { if (LIVE.on) { LIVE.fails = 0; liveRefresh(); } });
+window.addEventListener("focus", () => { if (LIVE.on && LIVE.at && Date.now() - Date.parse(LIVE.at) > 10e3) liveRefresh(); });
+if (LIVE.on) setTimeout(() => liveRefresh(), 300);
 let _rsz; window.addEventListener("resize", () => { clearTimeout(_rsz); _rsz = setTimeout(() => { if ((location.hash.slice(1) || "").startsWith("horario") && S.schSel.size) drawTimeline(); }, 200); });
 const recPill = tag => tag ? `<span class="pill rec ${tag === "WR" ? "wr" : tag === "NR" ? "" : "cr"}">${esc(tag)}</span>` : "";
 function liveTxt(a, x) {

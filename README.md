@@ -12,7 +12,7 @@ Todos los datos vienen de la WCA y de WCA Live.
 ### Antes del directo (5 minutos)
 
 1. **Abre la app**: en la tablet, el icono *Caster Hub*; en el PC de cabina, el acceso directo del escritorio (ver [Usar la app](#1-usar-la-app-no-hace-falta-instalar-nada)).
-2. **Activa WCA Live**: pestaña **Horario → "○ Activar WCA Live"**. Se queda activado y actualiza resultados cada minuto (necesita internet).
+2. **WCA Live se conecta solo** al abrir la app (necesita internet). En **Horario** verás "● En directo (cada N s)": consulta cada 8 s mientras se disputa una ronda, cada 15 s cerca de las pruebas y cada minuto el resto del tiempo. Si se va internet, reintenta solo y vuelve a consultar en cuanto hay conexión. El mismo botón lo pausa.
 3. **Fija a quien vayas a comentar**: toca la estrella **☆** junto a su nombre. Los tendrás juntos en *Resumen* y con el filtro **★ Fijados**.
 4. **Apunta lo que quieras decir** en las *Notas del caster* de cada ficha (pronunciación, anécdotas…).
 5. Si vas a leer de lejos, pulsa **Aa** (texto grande).
@@ -79,7 +79,7 @@ La clasificación de inscritos de cada evento, ordenada por su mejor marca: medi
 
 #### Resultados en directo (WCA Live)
 
-Con **WCA Live activado** (y conexión a internet):
+WCA Live está **siempre activado** (salvo que lo pauses) y con conexión a internet:
 - **Cabecera de cada prueba**: muestra su estado, por ejemplo "● En directo · 45/96", "Terminada · 20 pasan" o "20 clasificados".
 - **Al abrir una prueba**: aparece la **tabla de resultados** con puesto, intentos, mejor y media.
   - En verde, los que **pasan**; en amarillo, los que **pasarían** si la ronda acabara ahora.
@@ -89,12 +89,13 @@ Con **WCA Live activado** (y conexión a internet):
 - **Qué necesita en el último intento**: cuando a alguien le falta un intento (el 5º en una media de 5, el 3º en una media de 3), sale qué tiempo necesita para **pasar** de ronda, ponerse **1º** o hacer **PB** de media. Si lo consigue haga lo que haga, sale *asegurado*; si ya no es posible, *imposible*. Esos competidores aparecen arriba de la tabla.
   - "Pasar" solo aparece cuando hay suficientes resultados para saber dónde está el corte.
   - No se calcula para las rondas de mejor intento (BLD) ni para Multi-BLD.
-- **🔔 Avisos**: con WCA Live activado, sale una notificación arriba a la derecha cuando hay:
+- **Lista de competidores**: se actualiza sola cada minuto con las inscripciones de la WCA. Las bajas desaparecen, los cambios de eventos se recogen y los inscritos de última hora aparecen (sin estadísticas previas hasta que se regeneren los datos con `actualizar.sh`).
+- **🔔 Avisos**: con WCA Live activo, sale una notificación arriba a la derecha cuando hay:
   - un **récord** (NR, ER o WR) de cualquier competidor;
   - un **PB** de un fijado o de un favorito (top 10 del psych sheet o top 5 español), respecto a su marca de antes del campeonato;
   - un **favorito eliminado**: un top 3 o el mejor español que no pasa de ronda.
 
-  Toca la notificación para abrir su ficha. El botón **🔔 Avisos** de la barra de directo guarda los 40 últimos. **🔇/🔊** activa un pitido; está apagado por defecto para que no se cuele en el micro. La primera vez que activas WCA Live no avisa de lo que ya había, solo de lo nuevo.
+  Toca la notificación para abrir su ficha. El botón **🔔 Avisos** de la barra de directo guarda los 40 últimos. **🔇/🔊** activa un pitido; está apagado por defecto para que no se cuele en el micro. La primera vez que se conecta a WCA Live no avisa de lo que ya había, solo de lo nuevo.
 
 Si se va internet, la app sigue mostrando lo último que descargó. **En el enlace de claude.ai WCA Live no funciona**; usa el APK o el Hub instalado en el PC.
 
@@ -291,7 +292,7 @@ python -I tools/update_schedule.py tools/data/wcif.json web/data.json
 python -I web/bundle.py
 ```
 
-Después, `bash android/build_apk.sh` para el APK y vuelve a ejecutar el instalador en el PC. Con WCA Live activado, la app ya recoge estos cambios sola, aunque no lo regeneres.
+Después, `bash android/build_apk.sh` para el APK y vuelve a ejecutar el instalador en el PC. Con WCA Live activo, la app ya recoge estos cambios sola, aunque no lo regeneres.
 
 ### Si solo quieres actualizar la web (sin APK)
 
