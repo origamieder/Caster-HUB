@@ -375,6 +375,7 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
 .pending { color: var(--muted); font-size: calc(14px * var(--fz)); }
 @media (max-width: 700px) { .acthead { grid-template-columns: 74px 5px minmax(0, 1fr) auto; gap: 10px; } .grows { grid-template-columns: 1fr; } }
 
+
 /* live alerts (toasts + log), "qué necesita", notes per round / group */
 #toasts { position: fixed; top: calc(env(safe-area-inset-top, 0px) + 74px); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 40; display: flex; flex-direction: column; gap: 8px; width: min(380px, calc(100vw - 32px)); }
 .toast { position: relative; background: var(--panel); border: 1px solid var(--card-line); border-left: 5px solid var(--accent); border-radius: 12px; padding: 10px 36px 10px 12px; box-shadow: var(--shadow); cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
@@ -396,6 +397,7 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
 .gnote { padding: 8px 10px; background: var(--panel2); border-bottom: 1px solid var(--line); }
 .iconbtn.hasnote { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
+.navbtn .ns { display: none; }
 .who2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
 
 /* caster tools: pins, notes, key facts, head-to-head, big text */
@@ -467,6 +469,97 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
   h1, .evtitle h1, .phead h1 { font-size: calc(32px * var(--fz)); }
   .phead .av { width: 64px; height: 64px; }
 }
+/* ---- Tablets in portrait and phones (≤ 900 px): live tables as compact blocks ---- */
+@media (max-width: 900px) {
+  .cab-round .av, .results .av { display: none; }
+  .results tbody tr td, .results tbody tr:hover td { background: none !important; }
+  .results tbody tr.adv { background: color-mix(in srgb, var(--green) 12%, transparent); }
+  .results tbody tr.advq { background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  /* live tables (Cabina, results inside Horario): each competitor is a compact block
+     rank | name            | best | avg
+     ESP  | attempts           | status
+          | what they need on the last attempt */
+  .cab-round table, .cab-round tbody, .results table, .results tbody { display: block; min-width: 0; }
+  .cab-round thead, .results thead { display: none; }
+  .cab-round tr, .results tbody tr { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto auto; grid-template-areas: "rk who who stc" "esp att bst avg" ". need need need"; gap: 3px 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  .cab-round td, .results tbody td { display: block; padding: 0; border: 0; text-align: left; white-space: normal; min-width: 0; }
+  .cab-round td:empty, .results tbody td:empty { display: none; }
+  .cab-round td.rkc, .results tbody td:first-child { grid-area: rk; text-align: center; }
+  .cab-round td.l, .results tbody td.l { grid-area: who; }
+  .cab-round .who .meta, .results .who .meta { white-space: nowrap; font-size: calc(12px * var(--fz)); }
+  .cab-round .pill.pb, .cab-round .pill.rec, .results .pill.rec { height: 16px; padding: 0 4px; font-size: 9px; }
+  .cab-round td .t, .results td .t { font-size: calc(15px * var(--fz)); }
+  .cab-round td.avg .t, .results td.avg .t { font-size: calc(17px * var(--fz)); }
+  .cab-round td.esp { grid-area: esp; text-align: center; font-size: calc(12px * var(--fz)); }
+  .cab-round td.att, .results td.att { grid-area: att; font-size: calc(11px * var(--fz)); white-space: normal; line-height: 1.25; }
+  .cab-round td.bst, .results td.bst { grid-area: bst; text-align: right; }
+  .results td.rk { display: none; }
+  .cab-round td.avg, .results td.avg { grid-area: avg; text-align: right; }
+  .cab-round td.need, .results td.need { grid-area: need; min-width: 0; }
+  .cab-round td.stc, .results td.stc { grid-area: stc; text-align: right; }
+  .cab-round tr.sep, .results tbody tr.sep { display: block; padding: 6px 10px; }
+  .cab-round tr.sep td { padding: 0; }
+  .cab-round tr.oncomp td:first-child { box-shadow: none; }
+  .cab-round tr.oncomp { box-shadow: inset 4px 0 0 var(--accent); }
+}
+/* ---- Phones (≤ 560 px): everything fits the width, no hidden columns ---- */
+@media (max-width: 560px) {
+  /* bottom bar: six sections in one row */
+  .rail { gap: 0; padding-left: max(2px, env(safe-area-inset-left, 0px)); padding-right: max(2px, env(safe-area-inset-right, 0px)); }
+  .navbtn { min-width: 0; padding: 8px 0 6px; font-size: 10px; letter-spacing: -.01em; white-space: nowrap; }
+  .navbtn .nl { display: none; } .navbtn .ns { display: inline; }
+  .navbtn svg { width: 22px; height: 22px; }
+  /* header: compact back button; the title gives way to it */
+  .topbar { gap: 8px; }
+  #backBtn { height: 38px !important; padding: 0 10px !important; font-size: 14px !important; flex: none; }
+  .topbar:has(#backBtn:not([hidden])) .brand { display: none; }
+  .brand b { font-size: calc(20px * var(--fz)); }
+  .view { padding-right: max(12px, env(safe-area-inset-right, 0px)); }
+  .view, .topbar { padding-left: max(12px, env(safe-area-inset-left, 0px)); }
+  h1, .evtitle h1 { font-size: calc(28px * var(--fz)); }
+  /* home: two figures per row */
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .kpi { flex-direction: column; gap: 4px; padding: 10px 12px; }
+  .kpi b { font-size: calc(32px * var(--fz)); }
+  /* tables: tighter, no photos (initials) so names have room */
+  thead th { padding: 8px 5px; }
+  tbody td { padding: 7px 5px; }
+  .tablewrap .av, .results .av { display: none; }
+  .who { gap: 6px; }
+  .who .nm { white-space: normal; line-height: 1.15; }
+  #evtable { min-width: 720px; }
+  /* palmarés: one card per edition (year · event, then the podium) */
+  .paltable table, .paltable tbody { display: block; min-width: 0; }
+  .paltable thead { display: none; }
+  .paltable tr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 2px 10px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+  .paltable td { display: block; padding: 0; border: 0; text-align: left; white-space: normal; }
+  .paltable td.yearcell { font-size: calc(18px * var(--fz)); }
+  .paltable td:nth-child(n+3) { grid-column: 1 / -1; padding-left: 4px; }
+  .paltable td:nth-child(3)::before { content: "🥇 "; } .paltable td:nth-child(4)::before { content: "🥈 "; } .paltable td:nth-child(5)::before { content: "🥉 "; }
+  .paltable td:empty { display: none; }
+  /* competitor sheet: buttons on top, the name gets the full width */
+  .phead { flex-wrap: wrap; gap: 10px 14px; }
+  .phead > div:not(.pbtns) { flex: 1 1 0; }
+  .phead .pbtns { order: -1; width: 100%; justify-content: flex-end; }
+  .phead h1 { font-size: calc(28px * var(--fz)); line-height: 1.05; }
+  .phead .av { width: 56px; height: 56px; font-size: calc(20px * var(--fz)); }
+  /* schedule */
+  .acthead { grid-template-columns: 58px 4px minmax(0, 1fr) auto; gap: 8px; padding: 10px 10px 10px 8px; }
+  .acthead h3 { font-size: calc(20px * var(--fz)); }
+  .alrow { grid-template-columns: 44px minmax(0, 1fr); }
+  .alrow span:last-child { grid-column: 2; }
+  .cab-top .clock { font-size: calc(26px * var(--fz)); }
+  .cab-top h1 { font-size: calc(26px * var(--fz)); }
+  .cab-grid { grid-template-columns: minmax(0, 1fr); }
+  /* segmented buttons (days, rooms, filters): scroll sideways instead of being cut */
+  .toggle { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+  .toggle::-webkit-scrollbar { display: none; }
+  .toggle button { flex: none; }
+}
+@media (max-width: 400px) {
+  .brand b { font-size: calc(16px * var(--fz)); }
+  .topbar { gap: 6px; }
+}
 </style>
 
 <div class="shell">
@@ -476,7 +569,7 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
     <button class="navbtn" data-nav="evento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>Eventos</button>
     <button class="navbtn" data-nav="horario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h3M7.5 17h3M13.5 13.5h3"/></svg>Horario</button>
     <button class="navbtn" data-nav="cabina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.2 18.8a9.6 9.6 0 0 1 0-13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/></svg>Cabina</button>
-    <button class="navbtn" data-nav="competidores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3.2-2-5.6-5-6.3"/></svg>Competidores</button>
+    <button class="navbtn" data-nav="competidores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3.2-2-5.6-5-6.3"/></svg><span class="nl">Competidores</span><span class="ns">Inscritos</span></button>
     <button class="navbtn" data-nav="palmares"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Palmarés</button>
     <div class="spacer"></div>
   </nav>
@@ -568,6 +661,7 @@ function spark(years) {
 const delta = v => v == null ? `<span class="zero">—</span>` : `<span class="delta ${v > 0.05 ? "up" : v < -0.05 ? "down" : "flat"}">${v > 0 ? "+" : ""}${v.toFixed(1)}%</span>`;
 const pbOf = (ev, r) => ev.metric === "single" ? r.pbS : r.pbA;
 const name = id => PERS[id]?.name || id;
+const shortName = id => { const n = (PERS[id]?.name || id).replace(/\(.*?\)/g, "").trim().split(/\s+/); return n.length > 1 ? `${n[0]} ${n[1][0]}.` : n[0]; };
 /* Favorito = mejor español inscrito (es el Campeonato de España); si no hay ninguno, el mejor general. */
 const favOf = e => e.rows.find(r => r.seedES === 1) || e.rows[0];
 
@@ -1270,10 +1364,10 @@ function liveTable(a) {
     ${shown.map(x => { const p = PERS[x.id];
       return `<tr data-id="${x.id}" class="${x.adv ? "adv" : x.q ? "advq" : ""}"><td class="seed" style="font-size:calc(20px * var(--fz))">${x.rk ?? ""}</td>
         <td class="l"><div class="who">${av(p)}<div><div class="nm">${esc(p?.name || x.id)}</div><div class="meta">${cc(p?.iso || "")}${recPill(x.sT)}${recPill(x.aT)}</div></div></div></td>
-        <td class="att">${x.t.map(v => fmtRes(a.ev, v)).join("  ")}</td><td><span class="t">${esc(fmtRes(a.ev, x.b))}</span>${x.sT ? " " + recPill(x.sT) : ""}</td>
-        ${ev?.metric === "single" ? "" : `<td class="key"><span class="t">${esc(fmtRes(a.ev, x.a, true))}</span>${x.aT ? " " + recPill(x.aT) : ""}</td>`}
+        <td class="att">${x.t.map(v => fmtRes(a.ev, v)).join("  ")}</td><td class="bst"><span class="t">${esc(fmtRes(a.ev, x.b))}</span>${x.sT ? " " + recPill(x.sT) : ""}</td>
+        ${ev?.metric === "single" ? "" : `<td class="key avg"><span class="t">${esc(fmtRes(a.ev, x.a, true))}</span>${x.aT ? " " + recPill(x.aT) : ""}</td>`}
         ${hasNeed ? `<td class="need">${needs[x.id] ? needs[x.id].map(([k, v]) => `<span class="nd ${v === "imposible" ? "no" : v === "asegurado" ? "ok" : ""}"><em>${k}</em> ${esc(v)}</span>`).join("") : ""}</td>` : ""}
-        <td class="rk">#${seedOf(x.id, a.ev) < 99999 ? seedOf(x.id, a.ev) : "—"}</td><td>${x.adv ? `<span class="pill ok">Pasa</span>` : x.q ? `<span class="pill">Pasaría</span>` : ""}</td></tr>`; }).join("")}
+        <td class="rk">#${seedOf(x.id, a.ev) < 99999 ? seedOf(x.id, a.ev) : "—"}</td><td class="stc">${x.adv ? `<span class="pill ok">Pasa</span>` : x.q ? `<span class="pill">Pasaría</span>` : ""}</td></tr>`; }).join("")}
     </tbody></table></div>
     ${rows.length > 16 ? `<div style="padding:8px 12px"><button class="chip" data-resall="${a.id}">${all ? "Ver solo los 16 primeros" : `Ver los ${rows.length}`}</button></div>` : ""}</div>`;
 }
@@ -1317,16 +1411,16 @@ function cabRound(a) {
       <td class="l"><div class="who">${av(p)}<div><div class="nm">${esc(p?.name || x.id)}</div><div class="meta">${cc(p?.iso || "")}${grp[x.id] ? ` G${grp[x.id]}` : ""} · seed #${seedOf(x.id, a.ev) < 99999 ? seedOf(x.id, a.ev) : "—"}</div></div></div></td>
       <td class="esp ${isFinal && espRk[x.id] === 1 ? "gold" : ""}" title="Puesto entre los españoles">${espRk[x.id] ? espRk[x.id] + "º" : ""}</td>
       <td class="att">${(x.t || []).map(v => fmtRes(a.ev, v)).join("  ")}</td>
-      <td><span class="t">${esc(fmtRes(a.ev, x.b))}</span> ${recPill(x.sT)}${pbs && !x.sT ? `<span class="pill pb">PB</span>` : ""}</td>
-      ${single ? "" : `<td class="key"><span class="t">${esc(fmtRes(a.ev, x.a, true))}</span> ${recPill(x.aT)}${pba && !x.aT ? `<span class="pill pb">PB</span>` : ""}</td>`}
+      <td class="bst"><span class="t">${esc(fmtRes(a.ev, x.b))}</span> ${recPill(x.sT)}${pbs && !x.sT ? `<span class="pill pb">PB</span>` : ""}</td>
+      ${single ? "" : `<td class="key avg"><span class="t">${esc(fmtRes(a.ev, x.a, true))}</span> ${recPill(x.aT)}${pba && !x.aT ? `<span class="pill pb">PB</span>` : ""}</td>`}
       ${hasNeed ? `<td class="need">${needs[x.id] ? needs[x.id].map(([k, v]) => `<span class="nd ${v === "imposible" ? "no" : v === "asegurado" ? "ok" : ""}"><em>${k}</em> ${esc(v)}</span>`).join("") : ""}</td>` : ""}
-      <td>${x.adv ? `<span class="pill ok">Pasa</span>` : x.q ? `<span class="pill">Pasaría</span>` : ""}</td></tr>`; };
+      <td class="stc">${x.adv ? `<span class="pill ok">Pasa</span>` : x.q ? `<span class="pill">Pasaría</span>` : ""}</td></tr>`; };
   const pend = id => { const p = PERS[id], r = ROW[id]?.[a.ev];
     return `<tr data-id="${id}" class="pend ${onNow.has(id) ? "oncomp" : ""} ${PINS.has(id) ? "pinned" : ""}"><td class="rkc">${onNow.has(id) ? "●" : ""}</td>
       <td class="l"><div class="who">${av(p)}<div><div class="nm">${esc(p?.name || id)}</div><div class="meta">${cc(p?.iso || "")}${grp[id] ? ` G${grp[id]}` : ""} · seed #${seedOf(id, a.ev) < 99999 ? seedOf(id, a.ev) : "—"}</div></div></div></td>
       <td></td><td class="att">${onNow.has(id) ? "compitiendo ahora" : grp[id] ? `grupo ${grp[id]}` : "pendiente"}</td>
-      <td>${r?.pbS ? `<span class="t">${esc(r.pbS)}</span> <small>PB</small>` : p?.newcomer ? `<span class="pill new">Debutante</span>` : ""}</td>
-      ${single ? "" : `<td>${r?.pbA ? `<span class="t">${esc(r.pbA)}</span> <small>PB</small>` : ""}</td>`}${hasNeed ? "<td></td>" : ""}<td></td></tr>`; };
+      <td class="bst">${r?.pbS ? `<span class="t">${esc(r.pbS)}</span> <small>PB</small>` : p?.newcomer ? `<span class="pill new">Debutante</span>` : ""}</td>
+      ${single ? "" : `<td class="avg">${r?.pbA ? `<span class="t">${esc(r.pbA)}</span> <small>PB</small>` : ""}</td>`}${hasNeed ? "<td></td>" : ""}<td></td></tr>`; };
   const status = !lr ? `<span class="pill">Sin datos de WCA Live</span>` : lr.finished ? `<span class="pill ok">Terminada</span>` : lr.ne ? `<span class="pill live-on">● En directo</span>` : lr.open ? `<span class="pill">Abierta</span>` : `<span class="pill">Aún no empieza</span>`;
   const gTxt = g => `${g.stage ? esc(g.stage) + " " : ""}G${g.n} (${hm(g.start)}–${hm(g.end)})`;
   return `<section class="results cab-round"><h4>${esc(actTitle(a))} · ${esc(roundTxt(a))} ${status}
