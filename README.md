@@ -183,8 +183,7 @@ Doble clic en **`Instalar en este PC.bat`**. En unos segundos:
 
 - copia la app a `%LOCALAPPDATA%\CasterHub`, así que sigue funcionando aunque quites el USB;
 - crea el acceso directo **Caster Hub** en el Escritorio y en el menú Inicio;
-- la abre en **Firefox**, en una **ventana propia, sin pestañas ni barra de direcciones** (usa un perfil aparte, así que no toca tu Firefox normal; pulsa **Alt** si necesitas el menú y **F5** para recargar). Si no hay Firefox, usa Edge o Chrome en modo aplicación, con el **logo del campeonato** en la ventana y en la barra de tareas; si no hay ninguno, el navegador predeterminado.
-- con Firefox, la barra de tareas muestra el icono de Firefox (Firefox no deja poner el de la web); el acceso directo del Escritorio sí lleva el logo.
+- la abre en una **ventana propia, sin pestañas ni barra de direcciones** (Edge o Chrome en modo aplicación), con el **logo del campeonato** en la ventana y en la barra de tareas. Si no hay ninguno de los dos navegadores, la abre en el predeterminado.
 
   Para que salga el logo, el acceso directo sirve la app desde `http://localhost:47826` mediante un mini servidor que **solo atiende a este PC** y se apaga al cerrar la ventana. Si el archivo se abriera directamente, Windows mostraría un globo genérico.
 

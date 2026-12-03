@@ -17,15 +17,12 @@ Copy-Item $html (Join-Path $Destino "index.html") -Force
 $ico = Join-Path $Origen "casterhub.ico"
 if (Test-Path $ico) { Copy-Item $ico (Join-Path $Destino "casterhub.ico") -Force }
 
-# Lanzador: sirve la app desde http://localhost (solo este PC) y la abre en ventana propia de Firefox (o Edge/Chrome si no hay Firefox),
+# Lanzador: sirve la app desde http://localhost (solo este PC) y la abre en ventana propia de Edge/Chrome,
 # así Windows muestra el logo del campeonato en la ventana y la barra de tareas (con file:// sale un globo).
 foreach ($f in "lanzador.ps1", "lanzar.vbs") { Copy-Item (Join-Path $PSScriptRoot $f) (Join-Path $Destino $f) -Force }
 $exe = Join-Path $env:WINDIR "System32\wscript.exe"
 $args_ = "`"$(Join-Path $Destino "lanzar.vbs")`""
 $navegador = @(
-    "$env:ProgramFiles\Mozilla Firefox\firefox.exe",
-    "${env:ProgramFiles(x86)}\Mozilla Firefox\firefox.exe",
-    "$env:LOCALAPPDATA\Mozilla Firefox\firefox.exe",
     "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
     "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
     "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
@@ -51,6 +48,6 @@ Write-Host ""
 Write-Host "  Caster Hub instalado en: $Destino" -ForegroundColor Green
 Write-Host "  Accesos directos: Escritorio y menu Inicio" -ForegroundColor Green
 if ($navegador) { Write-Host "  Se abrira en ventana propia con: $(Split-Path $navegador -Leaf)" }
-else { Write-Host "  No hay Firefox, Edge ni Chrome: se abrira en el navegador predeterminado." -ForegroundColor Yellow }
+else { Write-Host "  No hay Edge ni Chrome: se abrira en el navegador predeterminado." -ForegroundColor Yellow }
 
 if (-not $NoAbrir) { Start-Process -FilePath $exe -ArgumentList $args_ }
