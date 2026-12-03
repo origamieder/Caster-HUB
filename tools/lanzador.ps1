@@ -32,6 +32,7 @@ try {
             $ctx = $l.EndGetContext($pend); $pend = $l.BeginGetContext($null, $null)
             $ruta = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart("/"))
             if (-not $ruta) { $ruta = "index.html" }
+            if ($ruta -eq "favicon.ico") { $ruta = "casterhub.ico" }   # por si el navegador pide el icono por defecto
             $f = [IO.Path]::GetFullPath((Join-Path $raiz $ruta))
             $res = $ctx.Response
             if ($f.StartsWith($raiz) -and (Test-Path $f -PathType Leaf)) {
