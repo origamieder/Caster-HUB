@@ -1041,13 +1041,21 @@ function drawLiveBar() {
     <button class="chip" id="liveNow" ${LIVE.busy ? "disabled" : ""}>${LIVE.busy ? "Actualizando…" : "Actualizar ahora"}</button>
     <span>${LIVE.at ? `Última actualización ${hms(LIVE.at)} · resultados de WCA Live; grupos y ${DATA.persons.length} inscritos de la WCA` : "Resultados, clasificados y récords de WCA Live a medida que se suben"}</span>
     ${LIVE.err ? `<span class="err">${esc(LIVE.err)}</span>` : ""}
-    <button class="chip" id="alertsBtn" aria-pressed="${!!S.showAlerts}" title="Récords, PBs de fijados y favoritos, y favoritos eliminados">🔔 Avisos${ALERTS.length ? ` (${ALERTS.length})` : ""}</button>
+    <button class="chip" id="alertsBtn" aria-pressed="${!!S.showAlerts}" title="Récords, PBs y favoritos eliminados (los 100 últimos)">🔔 Avisos${ALERTS.length ? ` (${ALERTS.length})` : ""}</button>
+    <button class="chip" id="pbBtn" title="De quién avisar cuando hace PB (récords: siempre de todos)">⚡ PBs: ${pbScope === "all" ? "de todos" : "fijados y favoritos"}</button>
+    <button class="chip" id="notifBtn" aria-pressed="${sysNotif && notifState() === "ok"}" title="Notificaciones de Windows / Android con la app en segundo plano">${!sysNotif ? "🔕 Notificaciones: no" : notifState() === "ok" ? "📣 Notificaciones: sí" : notifState() === "denied" ? "⚠ Notificaciones bloqueadas en el navegador" : notifState() === "none" ? "Notificaciones no disponibles aquí" : "📣 Activar notificaciones"}</button>
     <button class="chip" id="soundBtn" aria-pressed="${soundOn}" title="Pitido al llegar un aviso (cuidado con el micro en directo)">${soundOn ? "🔊 Sonido" : "🔇 Sin sonido"}</button>
     ${S.showAlerts ? `<div class="alertlog">${ALERTS.length ? ALERTS.map(al => `<button class="alrow ${al.kind}" data-alid="${esc(al.pid)}"><span class="t">${hm(al.at)}</span><b>${esc(al.title)}</b><span>${esc(al.text)}</span></button>`).join("") : `<span class="zero">Todavía no hay avisos. Llegarán aquí y como notificación arriba a la derecha.</span>`}</div>` : ""}`;
   $("#liveBtn").title = LIVE.on ? "Se conecta solo a WCA Live. Pulsa para pausar" : "Pulsa para volver a conectar con WCA Live";
   $("#liveBtn").onclick = () => { LIVE.on = !LIVE.on; store.set("livePaused", !LIVE.on); if (LIVE.on) liveRefresh(true); else { clearTimeout(LIVE.timer); drawLiveBar(); } };
   $("#liveNow").onclick = () => liveRefresh(true);
   $("#alertsBtn").onclick = () => { S.showAlerts = !S.showAlerts; drawLiveBar(); };
+  $("#pbBtn").onclick = () => { pbScope = pbScope === "all" ? "fav" : "all"; store.set("pbScope", pbScope); drawLiveBar(); };
+  $("#notifBtn").onclick = () => {
+    if (sysNotif && notifState() === "ask") { askNotif(); return; }
+    sysNotif = !sysNotif; store.set("sysNotif", sysNotif); askNotif(); drawLiveBar();
+    if (sysNotif) setTimeout(() => sysNotify([{ id: "test-" + Date.now(), kind: "pb", title: "Notificaciones activadas", text: "Así te llegarán los récords y PBs" }]), 300);
+  };
   $("#soundBtn").onclick = () => { soundOn = !soundOn; store.set("liveSound", soundOn); drawLiveBar(); if (soundOn) beep(); };
   box.querySelectorAll("[data-alid]").forEach(b => b.onclick = () => openProfile(b.dataset.alid));
 }
@@ -1113,6 +1121,33 @@ const needTxt = n => n ? n.map(([k, v]) => `${k}: ${v}`).join(" · ") : "";
 const ALERT_SEEN = new Set(store.get("liveSeen", []));
 const ALERTS = store.get("liveAlerts", []);
 let soundOn = store.get("liveSound", false);
+// PBs: "all" = any competitor with a previous result (default), "fav" = only pinned and favourites
+let pbScope = store.get("pbScope", "all");
+// System notifications (Windows / Android), so alerts arrive even with the app behind OBS or in the background
+let sysNotif = store.get("sysNotif", true);
+const ANDROID = window.CasterHub && typeof window.CasterHub.notify === "function";
+const notifState = () => ANDROID ? "ok" : !("Notification" in window) ? "none" : Notification.permission === "granted" ? "ok" : Notification.permission === "denied" ? "denied" : "ask";
+function askNotif() {
+  if (!sysNotif) return;
+  if (ANDROID) { try { window.CasterHub.askPermission(); } catch (e) {} return; }
+  if (notifState() === "ask") try { Notification.requestPermission().then(() => drawLiveBar()); } catch (e) {}
+}
+// Browsers only ask for permission after a click: ask on the first one
+document.addEventListener("pointerdown", function first() { document.removeEventListener("pointerdown", first, true); askNotif(); }, true);
+function sysNotify(list) {
+  if (!sysNotif || !list.length) return;
+  const show = list.length > 3 ? list.slice(0, 2).concat([{ kind: "more", title: `y ${list.length - 2} avisos más`, text: "Ábrelos en 🔔 Avisos (Horario)", id: "more-" + Date.now() }]) : list;
+  for (const al of show) {
+    const title = `${al.kind === "rec" ? "🏆" : al.kind === "pb" ? "⚡" : al.kind === "out" ? "⚠" : "🔔"} ${al.title}`;
+    if (ANDROID) { try { window.CasterHub.notify(title, al.text, al.id, al.pid || ""); } catch (e) {} continue; }
+    if (notifState() !== "ok") return;
+    try {
+      const n = new Notification(title, { body: al.text, tag: al.id, icon: "casterhub.ico", silent: !soundOn, requireInteraction: al.kind === "rec" });
+      n.onclick = () => { window.focus(); n.close(); if (al.pid) openProfile(al.pid); };
+    } catch (e) {}
+  }
+}
+window.casterOpen = id => { if (id && PERS[id]) openProfile(id); };   // Android: tapping a notification
 function beep() {
   if (!soundOn) return;
   try { const c = new (window.AudioContext || window.webkitAudioContext)(), o = c.createOscillator(), g = c.createGain();
@@ -1128,11 +1163,15 @@ function liveAlerts() {
       const nm = name(x.id), push = (id, kind, title, text) => { if (ALERT_SEEN.has(id)) return; ALERT_SEEN.add(id); if (!baseline) fresh.push({ id, kind, title, text, pid: x.id, at: new Date().toISOString() }); };
       if (x.sT) push(`rec-${key}-${x.id}-s-${x.sT}-${x.b}`, "rec", `${x.sT} de single en ${evn}`, `${nm}: ${fmtRes(ev, x.b)} (${roundTxt(a)})`);
       if (x.aT) push(`rec-${key}-${x.id}-a-${x.aT}-${x.a}`, "rec", `${x.aT} de media en ${evn}`, `${nm}: ${fmtRes(ev, x.a, true)} (${roundTxt(a)})`);
-      const row = ROW[x.id]?.[ev], watch = PINS.has(x.id) || (row && (row.seed <= 10 || (row.seedES && row.seedES <= 5)));
+      const row = ROW[x.id]?.[ev], watch = pbScope === "all" || PINS.has(x.id) || (row && (row.seed <= 10 || (row.seedES && row.seedES <= 5)));
       if (watch && row && ev !== "333mbf") {
-        const ps = centis(row.pbS), pa = centis(row.pbA);
-        if (x.b > 0 && ps && x.b < ps) push(`pb-${key}-${x.id}-s-${x.b}`, "pb", `PB de single en ${evn}`, `${nm}: ${fmtRes(ev, x.b)} (antes ${row.pbS})`);
-        if (x.a > 0 && pa && x.a < pa) push(`pb-${key}-${x.id}-a-${x.a}`, "pb", `PB de media en ${evn}`, `${nm}: ${fmtRes(ev, x.a, true)} (antes ${row.pbA})`);
+        let ps = centis(row.pbS), pa = centis(row.pbA), psT = row.pbS, paT = row.pbA;
+        for (let k = 1; k < r; k++) { const y = LIVE.rounds[`${ev}-r${k}`]?.res?.find(z => z.id === x.id); if (!y) continue;
+          if (y.b > 0 && (!ps || y.b < ps)) { ps = y.b; psT = fmtRes(ev, y.b) + ` en la ${k}.ª ronda`; }
+          if (y.a > 0 && (!pa || y.a < pa)) { pa = y.a; paT = fmtRes(ev, y.a, true) + ` en la ${k}.ª ronda`; } }
+        const star = PINS.has(x.id) ? "★ " : "";
+        if (x.b > 0 && ps && x.b < ps) push(`pb-${key}-${x.id}-s-${x.b}`, "pb", `${star}PB de single en ${evn}`, `${nm}: ${fmtRes(ev, x.b)} (antes ${psT})`);
+        if (x.a > 0 && pa && x.a < pa) push(`pb-${key}-${x.id}-a-${x.a}`, "pb", `${star}PB de media en ${evn}`, `${nm}: ${fmtRes(ev, x.a, true)} (antes ${paT})`);
       }
       if (lr.finished && r < (LASTR[ev] || 0) && row && (row.seed <= 3 || row.seedES === 1) && lr.res.some(y => y.adv) && !x.adv)
         push(`out-${key}-${x.id}`, "out", `Favorito fuera en ${evn}`, `${nm} (seed #${row.seed}${row.seedES ? ", " + row.seedES + "º español" : ""}) no pasa de la ${roundTxt(a).toLowerCase()}`);
@@ -1140,8 +1179,11 @@ function liveAlerts() {
   }
   store.set("liveSeenInit", true); store.set("liveSeen", [...ALERT_SEEN].slice(-3000));
   if (!fresh.length) return;
-  ALERTS.unshift(...fresh); ALERTS.splice(40); store.set("liveAlerts", ALERTS);
+  fresh.sort((a, b) => ({ rec: 0, out: 1, pb: 2 }[a.kind] ?? 3) - ({ rec: 0, out: 1, pb: 2 }[b.kind] ?? 3));   // records first
+  ALERTS.unshift(...fresh); ALERTS.splice(100); store.set("liveAlerts", ALERTS);
   fresh.slice(0, 4).forEach(toast); beep();
+  // in-app toasts are enough while looking at the app; otherwise (other window, OBS, tablet screen off) use the system
+  if (document.visibilityState !== "visible" || !document.hasFocus()) sysNotify(fresh);
 }
 function toast(al) {
   let box = $("#toasts"); if (!box) { box = document.createElement("div"); box.id = "toasts"; document.body.appendChild(box); }

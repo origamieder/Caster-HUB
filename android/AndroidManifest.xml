@@ -4,6 +4,8 @@
 
     <!-- Internet only for competitor photos, fonts and WCA profile links; all data is bundled offline -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Notifications for records and PBs coming from WCA Live -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
 
     <supports-screens android:largeScreens="true" android:xlargeScreens="true" />
 
@@ -17,6 +19,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
+            android:launchMode="singleTop"
             android:screenOrientation="fullUser"
             android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|smallestScreenSize|uiMode"
             android:windowSoftInputMode="adjustResize">

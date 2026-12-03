@@ -90,12 +90,14 @@ WCA Live está **siempre activado** (salvo que lo pauses) y con conexión a inte
   - "Pasar" solo aparece cuando hay suficientes resultados para saber dónde está el corte.
   - No se calcula para las rondas de mejor intento (BLD) ni para Multi-BLD.
 - **Lista de competidores**: se actualiza sola cada minuto con las inscripciones de la WCA. Las bajas desaparecen, los cambios de eventos se recogen y los inscritos de última hora aparecen (sin estadísticas previas hasta que se regeneren los datos con `actualizar.sh`).
-- **🔔 Avisos**: con WCA Live activo, sale una notificación arriba a la derecha cuando hay:
+- **🔔 Avisos automáticos**: con WCA Live activo, la app avisa sola cuando hay:
   - un **récord** (NR, ER o WR) de cualquier competidor;
-  - un **PB** de un fijado o de un favorito (top 10 del psych sheet o top 5 español), respecto a su marca de antes del campeonato;
+  - un **PB** de **cualquier competidor** con marca previa (★ si es un fijado), respecto a su mejor marca de antes del campeonato o de una ronda anterior de este. Con **⚡ PBs** puedes limitarlo a fijados y favoritos (top 10 del psych sheet o top 5 español);
   - un **favorito eliminado**: un top 3 o el mejor español que no pasa de ronda.
 
-  Toca la notificación para abrir su ficha. El botón **🔔 Avisos** de la barra de directo guarda los 40 últimos. **🔇/🔊** activa un pitido; está apagado por defecto para que no se cuele en el micro. La primera vez que se conecta a WCA Live no avisa de lo que ya había, solo de lo nuevo.
+  Mientras miras la app, el aviso sale arriba a la derecha. Si la app está detrás de otra ventana (OBS, por ejemplo) o con la tablet en segundo plano, llega como **notificación de Windows / Android**. La primera vez que tocas la app te pide permiso; el botón **📣 Notificaciones** lo activa o desactiva. Los récords se quedan en pantalla hasta que los cierras.
+
+  Toca el aviso para abrir su ficha. El botón **🔔 Avisos** de la barra de directo guarda los 100 últimos. **🔇/🔊** activa un pitido (y el sonido de la notificación en el PC); está apagado por defecto para que no se cuele en el micro. La primera vez que se conecta a WCA Live no avisa de lo que ya había, solo de lo nuevo.
 
 Si se va internet, la app sigue mostrando lo último que descargó. **En el enlace de claude.ai WCA Live no funciona**; usa el APK o el Hub instalado en el PC.
 
