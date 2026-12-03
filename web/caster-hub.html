@@ -396,38 +396,7 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
 .gnote { padding: 8px 10px; background: var(--panel2); border-bottom: 1px solid var(--line); }
 .iconbtn.hasnote { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
-/* fichaje: caster duty log (planned from the WCA, real start/end and who actually cast) */
-.ftot { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin: 14px 0 18px; }
-.fcard { background: var(--card); border: 1px solid var(--card-line); border-radius: 14px; padding: 12px 14px; display: flex; flex-direction: column; gap: 6px; }
-.fcard.on { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
-.fcard .nm { font-weight: 700; font-size: calc(16px * var(--fz)); display: flex; align-items: center; gap: 8px; }
-.fcard .big { font-family: var(--f-display); font-size: calc(30px * var(--fz)); line-height: 1; }
-.fcard .big small { font-size: .5em; color: var(--muted); }
-.fcard .bar { height: 7px; border-radius: 4px; background: var(--panel2); overflow: hidden; }
-.fcard .bar i { display: block; height: 100%; background: var(--green); }
-.fcard .sub { color: var(--muted); font-size: calc(13px * var(--fz)); }
-.frow { display: grid; grid-template-columns: 118px minmax(0, 1.1fr) minmax(0, 1.6fr) 230px; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--card-line); border-radius: 12px; padding: 10px 14px; }
-.frow.now { border-color: var(--green); box-shadow: 0 0 0 1px var(--green); }
-.frow.done { background: color-mix(in srgb, var(--green) 9%, var(--card)); }
-.frow.run { background: color-mix(in srgb, var(--accent) 12%, var(--card)); }
-.frow .tm { font-family: var(--f-time); font-weight: 700; }
-.frow .tm small { display: block; color: var(--muted); font-weight: 500; font-size: calc(12px * var(--fz)); }
-.frow h4 { margin: 0; font-family: var(--f-display); text-transform: uppercase; font-size: calc(19px * var(--fz)); }
-.frow .plan { color: var(--muted); font-size: calc(13px * var(--fz)); margin-top: 2px; }
 .who2 { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.cchip { height: 32px; padding: 0 12px; border-radius: 16px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 600; font-size: calc(13px * var(--fz)); color: var(--muted); }
-.cchip[aria-pressed="true"] { background: var(--green); border-color: var(--green); color: #fff; }
-.cchip.plan { border-style: dashed; }
-.fact { display: flex; flex-direction: column; gap: 6px; align-items: stretch; }
-.fact .times { display: flex; gap: 6px; align-items: center; }
-.fact input[type=time] { height: 34px; border-radius: 9px; border: 1px solid var(--line); background: var(--panel); padding: 0 6px; font-family: var(--f-time); flex: 1; min-width: 0; }
-.fact .btns { display: flex; gap: 6px; }
-.fact .btns button { flex: 1; min-height: 36px; height: auto; padding: 5px 8px; line-height: 1.15; white-space: normal; border-radius: 10px; border: 1px solid var(--line); background: var(--panel2); cursor: pointer; font-weight: 700; font-size: calc(13px * var(--fz)); }
-.fact .btns .go { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
-.fact .btns .stop { background: var(--red); color: #fff; border-color: var(--red); }
-.fact .dur { font-family: var(--f-time); font-weight: 700; text-align: center; }
-.fsel { height: 32px; border-radius: 16px; border: 1px dashed var(--line); background: var(--panel); color: var(--muted); padding: 0 8px; }
-@media (max-width: 980px) { .frow { grid-template-columns: 90px minmax(0, 1fr); } .frow .who2, .frow .fact { grid-column: 1 / -1; } }
 
 /* caster tools: pins, notes, key facts, head-to-head, big text */
 .star { border: 0; background: none; cursor: pointer; padding: 2px 4px; color: var(--dim); font-size: calc(22px * var(--fz)); line-height: 1; border-radius: 8px; flex: none; }
@@ -481,7 +450,6 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
     border-right: 0; border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(0,0,0,.18);
     padding-block: 6px calc(6px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
   .navbtn { flex: 1; max-width: 180px; width: auto; font-size: calc(12px * var(--fz)); }
-  @media (max-width: 560px) { .rail { gap: 0; padding-left: 4px; padding-right: 4px; } .navbtn { min-width: 0; padding-inline: 0; font-size: 9.5px; letter-spacing: -.01em; } .navbtn svg { width: 21px; height: 21px; } }
   .logo, .rail .spacer { display: none; }
   .view { padding-bottom: calc(var(--barh) + 28px + env(safe-area-inset-bottom, 0px)); }
   .view, .topbar { padding-left: max(16px, env(safe-area-inset-left, 0px)); }
@@ -508,7 +476,6 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
     <button class="navbtn" data-nav="evento"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9 2h6M12 2v3"/></svg>Eventos</button>
     <button class="navbtn" data-nav="horario"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4.5" width="18" height="16.5" rx="2.5"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4M7.5 13.5h3M7.5 17h3M13.5 13.5h3"/></svg>Horario</button>
     <button class="navbtn" data-nav="cabina"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="2.2" fill="currentColor"/><path d="M8.2 15.8a5.4 5.4 0 0 1 0-7.6M15.8 8.2a5.4 5.4 0 0 1 0 7.6M5.2 18.8a9.6 9.6 0 0 1 0-13.6M18.8 5.2a9.6 9.6 0 0 1 0 13.6"/></svg>Cabina</button>
-    <button class="navbtn" data-nav="fichaje"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 10.5a6.5 6.5 0 0 0 13 0M12 17v4.5M8.5 21.5h7"/></svg>Fichaje</button>
     <button class="navbtn" data-nav="competidores"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6.5 7-6.5s7 2.5 7 6.5"/><path d="M16 4a4 4 0 0 1 0 8M22 21c0-3.2-2-5.6-5-6.3"/></svg>Competidores</button>
     <button class="navbtn" data-nav="palmares"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg>Palmarés</button>
     <div class="spacer"></div>
@@ -685,7 +652,7 @@ function render(force) {
   document.querySelectorAll("[data-nav]").forEach(b => b.setAttribute("aria-current", b.dataset.nav === sec ? "page" : "false"));
   if (sec !== "c") store.set("lastSec", sec);
   v.scrollTop = 0; v.onclick = null; v.onchange = null; v.oninput = null;
-  ({ inicio: viewHome, evento: viewEvent, horario: viewSchedule, cabina: viewCabina, fichaje: viewFichaje, competidores: viewPeople, palmares: viewPal }[sec] || viewHome)(v);
+  ({ inicio: viewHome, evento: viewEvent, horario: viewSchedule, cabina: viewCabina, competidores: viewPeople, palmares: viewPal }[sec] || viewHome)(v);
   avFix();
   if (back && SCROLL[h]) v.scrollTop = SCROLL[h];
   $("#backBtn").hidden = !NAVST.length;
@@ -1602,148 +1569,6 @@ $("#bigBtn").addEventListener("click", () => { const on = !root.dataset.big; if 
 $("#brandSub").textContent = `Campeonato de España 2026 · ${DATA.meta.kpis.competitors} competidores · ${DATA.meta.kpis.events} eventos`;
 async function wake() { try { await navigator.wakeLock?.request("screen"); } catch (e) {} }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") wake(); }); wake();
-
-/* ---------------- fichaje: who cast each group and for how long ----------------
-   Planned casters come from the WCA ("staff-Caster" tasks); the booth marks real start/end and who actually cast.
-   Stored only on this device (localStorage "fichaje"): { "<activityCode>-g<n>": { who: [ids], start: "HH:MM", end: "HH:MM" } } */
-const NO_CAST = new Set(["444bf", "555bf", "333mbf"]);
-const FSLOTS = (() => {
-  const out = [];
-  SCH.filter(a => a.ev && !NO_CAST.has(a.ev) && (a.groups.length || a.kids?.length)).forEach(a => {
-    const ns = [...new Set([...(a.kids || []).map(k => k[1]), ...a.groups.map(g => g.n)].filter(n => n != null))].sort((x, y) => x - y);
-    ns.forEach(n => {
-      const gs = a.groups.filter(g => g.n === n);
-      const start = gs.length ? gs.map(g => g.start).sort()[0] : a.start, end = gs.length ? gs.map(g => g.end).sort().at(-1) : a.end;
-      out.push({ key: `${a.code}-g${n}`, a, n, start, end });
-    });
-  });
-  return out.sort((x, y) => x.start.localeCompare(y.start));
-})();
-const FICH = store.get("fichaje", {});
-const fsave = () => store.set("fichaje", FICH);
-// Only the four regular casters are logged (Eder, Oscar, Dani, Arián); invited competitors cast only now and then.
-const FICH_MAIN = ["2012GONZ10", "2022MENG02", "2009ORTI01", "2020NUNE01"];
-const planOf = s => (s.a.casters?.[String(s.n)] || []).filter(id => FICH_MAIN.includes(id));
-const nowHM = () => hm(new Date().toISOString());
-const toMin = t => { const [h, m] = (t || "").split(":").map(Number); return Number.isFinite(h) && Number.isFinite(m) ? h * 60 + m : null; };
-const slotMin = s => Math.round((Date.parse(s.end) - Date.parse(s.start)) / 60000);
-function recMin(rec) {
-  const a = toMin(rec?.start); if (a == null) return 0;
-  const b = rec.end ? toMin(rec.end) : toMin(nowHM());
-  return b == null ? 0 : Math.max(0, b - a);
-}
-const shortName = id => { const n = (PERS[id]?.name || id).replace(/\(.*?\)/g, "").trim().split(/\s+/); return n.length > 1 ? `${n[0]} ${n[1][0]}.` : n[0]; };
-function casterIds() { return FICH_MAIN.filter(id => PERS[id]); }
-function fTotals() {
-  const T = {};
-  casterIds().forEach(id => T[id] = { id, pg: 0, pm: 0, rg: 0, rm: 0, live: false });
-  FSLOTS.forEach(s => {
-    planOf(s).forEach(id => { T[id].pg++; T[id].pm += slotMin(s); });
-    const rec = FICH[s.key]; if (!rec?.start) return;
-    (rec.who || []).filter(id => T[id]).forEach(id => { T[id].rg++; T[id].rm += recMin(rec); if (!rec.end) T[id].live = true; });
-  });
-  return Object.values(T).sort((x, y) => (y.rm - x.rm) || name(x.id).localeCompare(name(y.id), "es"));
-}
-const hmm = m => `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")} min`;
-S.fDay = SDAYS.includes(dayKey(new Date().toISOString())) ? dayKey(new Date().toISOString()) : store.get("fDay", SDAYS[0]);
-S.fShowAll = false; S.fClear = 0;
-
-function viewFichaje(v) {
-  if (!FSLOTS.length) { v.innerHTML = `<h1>Fichaje</h1><p class="empty">Todavía no hay horario con grupos. Actualiza los datos cuando la organización los publique.</p>`; return; }
-  v.innerHTML = `
-    <div class="schhead"><div><div class="eyebrow">Registro de casteo · se guarda solo en este dispositivo</div><h1>Fichaje de casters</h1></div>
-      <div class="filters"><button class="fchip" id="fCsv">Descargar CSV</button><button class="fchip" id="fCopy">Copiar para Excel</button><button class="fchip" id="fClear">Borrar fichaje</button></div></div>
-    <div class="note" style="margin-top:6px">Previsto = turnos de casteo asignados por la organización en la WCA. Marca <b>▶ Empezar</b> y <b>■ Terminar</b> en cada grupo (o «✓ Según horario»), y toca los nombres para indicar quién ha casteado de verdad.</div>
-    <div class="ftot" id="ftot"></div>
-    <div class="controls">
-      <div class="toggle" role="group" aria-label="Día">${SDAYS.map(k => `<button data-fday="${k}" aria-pressed="${S.fDay === k}">${esc(dayLabel(k, { weekday: "short", day: "numeric", month: "short" }))}</button>`).join("")}</div>
-      <button class="fchip" id="fAll" aria-pressed="${S.fShowAll}">Mostrar también grupos sin casters previstos</button>
-      <span class="count" id="fcount"></span>
-    </div>
-    <div class="tl" id="flist"></div>`;
-  drawFTotals(); drawFList();
-  v.querySelectorAll("[data-fday]").forEach(b => b.addEventListener("click", () => { S.fDay = b.dataset.fday; store.set("fDay", S.fDay); viewFichaje(v); }));
-  $("#fAll").addEventListener("click", () => { S.fShowAll = !S.fShowAll; viewFichaje(v); });
-  $("#fCsv").addEventListener("click", () => {
-    const blob = new Blob(["﻿" + fTable(";")], { type: "text/csv;charset=utf-8" });
-    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `fichaje-casters-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
-  });
-  $("#fCopy").addEventListener("click", async e => {
-    try { await navigator.clipboard.writeText(fTable("\t")); e.target.textContent = "Copiado ✓"; } catch (err) { e.target.textContent = "No se pudo copiar"; }
-    setTimeout(() => e.target.textContent = "Copiar para Excel", 2500);
-  });
-  $("#fClear").addEventListener("click", e => {
-    if (Date.now() - S.fClear < 4000) { Object.keys(FICH).forEach(k => delete FICH[k]); fsave(); S.fClear = 0; viewFichaje(v); return; }
-    S.fClear = Date.now(); e.target.textContent = "¿Seguro? Toca otra vez para borrarlo todo";
-    setTimeout(() => { if ($("#fClear")) $("#fClear").textContent = "Borrar fichaje"; }, 4000);
-  });
-  v.onclick = fClick; v.onchange = fChange;
-  const live = $("#flist .frow.now"); if (live) live.scrollIntoView({ block: "center" });
-}
-
-function drawFTotals() {
-  $("#ftot").innerHTML = fTotals().map(t => `<div class="fcard ${t.live ? "on" : ""}">
-    <div class="nm">${av(PERS[t.id] || { name: name(t.id) })}<span style="min-width:0">${esc(name(t.id))}</span>${t.live ? `<span class="pill ok">● Casteando</span>` : ""}</div>
-    <div class="big">${Math.floor(t.rm / 60)}<small> h </small>${String(t.rm % 60).padStart(2, "0")}<small> min</small></div>
-    <div class="sub">${t.rg} grupo${t.rg === 1 ? "" : "s"} casteado${t.rg === 1 ? "" : "s"}</div></div>`).join("");
-  avFix();
-}
-
-function drawFList() {
-  const now = Date.now(), all = casterIds();
-  const L = FSLOTS.filter(s => dayKey(s.start) === S.fDay && (S.fShowAll || planOf(s).length || FICH[s.key]));
-  $("#fcount").textContent = `${L.length} grupos`;
-  $("#flist").innerHTML = L.map(s => {
-    // without a record yet, the planned casters are shown as marked; a tap then toggles only the tapped name
-    const rec = FICH[s.key] || {}, plan = planOf(s), who = FICH[s.key] ? (rec.who || []) : plan;
-    const st = rec.start && rec.end ? "done" : rec.start ? "run" : "";
-    const isNow = now >= Date.parse(s.start) && now < Date.parse(s.end);
-    const chips = [...new Set([...plan, ...who])].map(id => `<button class="cchip ${plan.includes(id) ? "plan" : ""}" data-fwho="${s.key}" data-id="${id}" aria-pressed="${who.includes(id)}" title="${plan.includes(id) ? "Previsto por la organización. " : ""}Toca para marcar si ha casteado este grupo">${esc(shortName(id))}</button>`).join("");
-    const extra = all.filter(id => !plan.includes(id) && !who.includes(id));
-    return `<div class="frow ${st} ${isNow ? "now" : ""}" id="f-${s.key}">
-      <div class="tm">${hm(s.start)}<small>${hm(s.end)} · ${slotMin(s)} min</small></div>
-      <div style="min-width:0"><h4 style="color:${EVC[s.a.ev] || "inherit"}">${esc(EVBYID[s.a.ev]?.name || s.a.ev)} <span style="color:var(--muted);font-size:.75em">${esc(roundTxt(s.a))} · G${s.n}</span></h4>
-        <div class="plan">${plan.length ? "Previsto: " + plan.map(id => esc(shortName(id))).join(", ") : "Sin casters previstos en la WCA"}</div></div>
-      <div class="who2">${chips || `<span class="zero">Nadie marcado</span>`}${extra.length ? `<select class="fsel" data-fadd="${s.key}" aria-label="Añadir caster"><option value="">+ otro</option>${extra.map(id => `<option value="${id}">${esc(name(id))}</option>`).join("")}</select>` : ""}</div>
-      <div class="fact">
-        ${rec.start ? `<div class="times"><input type="time" data-ft="start" data-fk="${s.key}" value="${esc(rec.start || "")}" aria-label="Inicio real">–<input type="time" data-ft="end" data-fk="${s.key}" value="${esc(rec.end || "")}" aria-label="Fin real"></div>` : ""}
-        <div class="btns">${!rec.start ? `<button class="go" data-fgo="${s.key}">▶ Empezar</button><button data-fplan="${s.key}" title="Marca el grupo como casteado con las horas previstas del horario">✓ Según horario</button>`
-          : !rec.end ? `<button class="stop" data-fstop="${s.key}">■ Terminar</button>` : `<span class="dur">${recMin(rec)} min</span><button data-fundo="${s.key}" title="Borra el registro de este grupo">↺ Deshacer</button>`}</div>
-      </div></div>`;
-  }).join("") || `<div class="empty">No hay grupos con casters previstos este día.</div>`;
-  avFix();
-}
-
-function fClick(e) {
-  const t = e.target.closest("[data-fwho],[data-fgo],[data-fstop],[data-fplan],[data-fundo]"); if (!t) return;
-  const k = t.dataset.fwho || t.dataset.fgo || t.dataset.fstop || t.dataset.fplan || t.dataset.fundo;
-  const s = FSLOTS.find(x => x.key === k); const rec = FICH[k] ||= { who: [...planOf(s)] };
-  if (t.dataset.fwho) { const id = t.dataset.id; rec.who = rec.who.includes(id) ? rec.who.filter(x => x !== id) : [...rec.who, id]; }
-  else if (t.dataset.fgo) { rec.start = nowHM(); rec.end = ""; }
-  else if (t.dataset.fstop) { rec.end = nowHM(); }
-  else if (t.dataset.fplan) { rec.start = hm(s.start); rec.end = hm(s.end); }
-  else if (t.dataset.fundo) { delete FICH[k]; }
-  if (FICH[k] && !FICH[k].start && !FICH[k].who.length) delete FICH[k];
-  fsave(); drawFTotals(); drawFList();
-}
-function fChange(e) {
-  const t = e.target;
-  if (t.dataset.fadd && t.value) { const rec = FICH[t.dataset.fadd] ||= { who: [...planOf(FSLOTS.find(x => x.key === t.dataset.fadd))] }; rec.who.push(t.value); }
-  else if (t.dataset.ft) { const rec = FICH[t.dataset.fk]; if (!rec) return; rec[t.dataset.ft] = t.value; }
-  else return;
-  fsave(); drawFTotals(); drawFList();
-}
-function fTable(sep) {
-  const q = v => sep === ";" && /[;"\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v ?? "");
-  const rows = [["Día", "Hora prevista", "Evento", "Ronda", "Grupo", "Previstos (WCA)", "Han casteado", "Inicio real", "Fin real", "Minutos"]];
-  FSLOTS.forEach(s => { const rec = FICH[s.key]; if (!planOf(s).length && !rec) return;
-    rows.push([dayLabel(dayKey(s.start), { weekday: "short", day: "numeric" }), `${hm(s.start)}-${hm(s.end)}`, EVBYID[s.a.ev]?.name || s.a.ev, roundTxt(s.a), s.n,
-      planOf(s).map(name).join(", "), (rec?.who || []).map(name).join(", "), rec?.start || "", rec?.end || "", rec?.start ? recMin(rec) : ""]); });
-  rows.push([], ["Caster", "Grupos casteados", "Minutos casteados"]);
-  fTotals().forEach(t => rows.push([name(t.id), t.rg, t.rm]));
-  return rows.map(r => r.map(q).join(sep)).join("\r\n");
-}
-setInterval(() => { if ((location.hash.slice(1) || "") === "fichaje" && Object.values(FICH).some(r => r.start && !r.end) && !document.activeElement?.matches("input,select")) drawFTotals(); }, 30000);
 
 /* ---------------- tooltips: every data point explains itself on hover ----------------
    One place for all explanations: table headers by their label (cells inherit their column's text),

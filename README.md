@@ -21,7 +21,7 @@ Todos los datos vienen de la WCA y de WCA Live.
 
 ### La pantalla
 
-- **Barra de secciones** (a la izquierda; abajo con la tablet en vertical): **Resumen · Eventos · Horario · Cabina · Fichaje · Competidores · Palmarés**.
+- **Barra de secciones** (a la izquierda; abajo con la tablet en vertical): **Resumen · Eventos · Horario · Cabina · Competidores · Palmarés**.
 - **Cabecera**:
   - **‹ Volver**: aparece al pasar de una vista a otra y te devuelve a donde estabas (mismo sitio, mismos grupos abiertos).
   - **Buscador**: nombre, WCA ID o país, sin preocuparte de las tildes. En el PC, la tecla `/` lo activa.
@@ -123,22 +123,6 @@ Pantalla pensada para tenerla delante mientras narras. Se actualiza sola con cad
 - **Todos los competidores / Solo con resultado** oculta o muestra los que aún no han competido.
 
 Si no hay ninguna ronda en juego, muestra la siguiente y la última que se disputó.
-
-### Fichaje (registro de casteo)
-
-Para llevar la cuenta de cuánto castea cada uno. Pensado para usarse en **un solo dispositivo**, el PC de cabina: los registros se guardan solo ahí.
-
-Solo cuenta a los **cuatro casters fijos** (Eder, Oscar, Dani y Arián). Los competidores invitados, que castean de forma esporádica, no aparecen aquí, aunque sí en el «🎙 Castean» del Horario.
-
-1. **Arriba**, una tarjeta por caster con lo que ha casteado de verdad: tiempo total y número de grupos. Si está casteando en ese momento, sale **● Casteando**.
-2. **Debajo**, los grupos del día elegido. En cada uno:
-   - **▶ Empezar** al arrancar y **■ Terminar** al acabar: se apuntan las horas reales, que puedes corregir a mano.
-   - **✓ Según horario**: si se te olvidó fichar, lo marca con las horas previstas.
-   - **Quién ha casteado**: los previstos salen marcados (en verde). Toca un nombre para quitarlo o ponerlo, y usa **+ otro** si entra alguien que no estaba previsto.
-   - **↺ Deshacer** borra el registro de ese grupo.
-3. **Descargar CSV** o **Copiar para Excel** (y pegar en una hoja): sale el detalle de cada grupo y los totales por caster.
-
-Si cambias de dispositivo o borras los datos del navegador, el fichaje se pierde. Descárgalo al final de cada día.
 
 ### Competidores
 
