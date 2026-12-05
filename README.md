@@ -152,7 +152,7 @@ Podios del Campeonato de España desde 2004, por evento y año. En color, quiene
 |---|---|
 | **Psych sheet** | Lista de inscritos de un evento ordenada por su mejor marca: es la "parrilla de salida" |
 | **Seed (#)** | Puesto de alguien en el psych sheet. *ESP* = su puesto entre españoles |
-| **PB** | Récord personal (*personal best*) |
+| **PB** | Récord personal (*personal best*). WCA Live lo marca como **PR** (*personal record*): es lo mismo, y la app lo muestra como PB |
 | **Single / Media** | Mejor intento suelto / mejor media oficial (Ao5: media de 5 quitando el mejor y el peor; Mo3: media de 3) |
 | **NR · ER · WR** | Récord nacional · europeo · mundial. En los rankings: puesto nacional y mundial |
 | **Mejor 12 m · Δ año** | Mejor marca del último año (forma actual) · mejora respecto al año anterior |

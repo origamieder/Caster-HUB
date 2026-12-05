@@ -1178,7 +1178,9 @@ window.addEventListener("online", () => { if (LIVE.on) { LIVE.fails = 0; liveRef
 window.addEventListener("focus", () => { if (LIVE.on && LIVE.at && Date.now() - Date.parse(LIVE.at) > 10e3) liveRefresh(); });
 if (LIVE.on) setTimeout(() => liveRefresh(), 300);
 let _rsz; window.addEventListener("resize", () => { clearTimeout(_rsz); _rsz = setTimeout(() => { if ((location.hash.slice(1) || "").startsWith("horario") && S.schSel.size) drawTimeline(); }, 200); });
-const recPill = tag => tag ? `<span class="pill rec ${tag === "WR" ? "wr" : tag === "NR" ? "" : "cr"}">${esc(tag)}</span>` : "";
+// WCA Live tags: WR / CR (continental, ER in Europe) / NR are records; PR ("personal record") is just a PB
+const isRec = tag => !!tag && tag !== "PR";
+const recPill = tag => !tag ? "" : tag === "PR" ? `<span class="pill pb" title="Mejor marca personal (PR en WCA Live)">PB</span>` : `<span class="pill rec ${tag === "WR" ? "wr" : tag === "NR" ? "" : "cr"}">${esc(tag)}</span>`;
 function liveTxt(a, x) {
   if (!x || (!x.b && !x.a)) return "";
   const ev = EVBYID[a.ev], main = ev?.metric === "single" || !x.a ? fmtRes(a.ev, x.b) : fmtRes(a.ev, x.a, true);
@@ -1260,8 +1262,8 @@ function liveAlerts() {
     if (!a) continue;
     for (const x of lr.res || []) {
       const nm = name(x.id), push = (id, kind, title, text) => { if (ALERT_SEEN.has(id)) return; ALERT_SEEN.add(id); if (!baseline) fresh.push({ id, kind, title, text, pid: x.id, at: new Date().toISOString() }); };
-      if (x.sT) push(`rec-${key}-${x.id}-s-${x.sT}-${x.b}`, "rec", `${x.sT} de single en ${evn}`, `${nm}: ${fmtRes(ev, x.b)} (${roundTxt(a)})`);
-      if (x.aT) push(`rec-${key}-${x.id}-a-${x.aT}-${x.a}`, "rec", `${x.aT} de media en ${evn}`, `${nm}: ${fmtRes(ev, x.a, true)} (${roundTxt(a)})`);
+      if (isRec(x.sT)) push(`rec-${key}-${x.id}-s-${x.sT}-${x.b}`, "rec", `${x.sT} de single en ${evn}`, `${nm}: ${fmtRes(ev, x.b)} (${roundTxt(a)})`);
+      if (isRec(x.aT)) push(`rec-${key}-${x.id}-a-${x.aT}-${x.a}`, "rec", `${x.aT} de media en ${evn}`, `${nm}: ${fmtRes(ev, x.a, true)} (${roundTxt(a)})`);
       const row = ROW[x.id]?.[ev], watch = pbScope === "all" || PINS.has(x.id) || (row && (row.seed <= 10 || (row.seedES && row.seedES <= 5)));
       if (watch && row && ev !== "333mbf") {
         let ps = centis(row.pbS), pa = centis(row.pbA), psT = row.pbS, paT = row.pbA;
@@ -1269,8 +1271,8 @@ function liveAlerts() {
           if (y.b > 0 && (!ps || y.b < ps)) { ps = y.b; psT = fmtRes(ev, y.b) + ` en la ${k}.ª ronda`; }
           if (y.a > 0 && (!pa || y.a < pa)) { pa = y.a; paT = fmtRes(ev, y.a, true) + ` en la ${k}.ª ronda`; } }
         const star = PINS.has(x.id) ? "★ " : "";
-        if (x.b > 0 && ps && x.b < ps) push(`pb-${key}-${x.id}-s-${x.b}`, "pb", `${star}PB de single en ${evn}`, `${nm}: ${fmtRes(ev, x.b)} (antes ${psT})`);
-        if (x.a > 0 && pa && x.a < pa) push(`pb-${key}-${x.id}-a-${x.a}`, "pb", `${star}PB de media en ${evn}`, `${nm}: ${fmtRes(ev, x.a, true)} (antes ${paT})`);
+        if (x.b > 0 && ((ps && x.b < ps) || x.sT === "PR")) push(`pb-${key}-${x.id}-s-${x.b}`, "pb", `${star}PB de single en ${evn}`, `${nm}: ${fmtRes(ev, x.b)}${ps && x.b < ps ? ` (antes ${psT})` : ""}`);
+        if (x.a > 0 && ((pa && x.a < pa) || x.aT === "PR")) push(`pb-${key}-${x.id}-a-${x.a}`, "pb", `${star}PB de media en ${evn}`, `${nm}: ${fmtRes(ev, x.a, true)}${pa && x.a < pa ? ` (antes ${paT})` : ""}`);
       }
       if (lr.finished && r < (LASTR[ev] || 0) && row && (row.seed <= 3 || row.seedES === 1) && lr.res.some(y => y.adv) && !x.adv)
         push(`out-${key}-${x.id}`, "out", `Favorito fuera en ${evn}`, `${nm} (seed #${row.seed}${row.seedES ? ", " + row.seedES + "º español" : ""}) no pasa de la ${roundTxt(a).toLowerCase()}`);

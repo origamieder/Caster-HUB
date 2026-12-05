@@ -25,7 +25,7 @@ cp ../web/index.html "$OUT/assets/index.html"
 
 "$BT/aapt2.exe" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2.exe" link -o "$OUT/base.apk" -I "$JAR" --manifest AndroidManifest.xml -R "$OUT/res.zip" -A "$OUT/assets" \
-  --min-sdk-version 26 --target-sdk-version 36 --version-code 5 --version-name 1.4 --auto-add-overlay
+  --min-sdk-version 26 --target-sdk-version 36 --version-code 6 --version-name 1.5 --auto-add-overlay
 
 javac -nowarn -Xlint:none -source 11 -target 11 -cp "$JAR" -d "$OUT/classes" $(find src -name '*.java') 2>&1 | grep -v -i "warning\|deprecat" || true
 java -cp "$BT/lib/d8.jar" com.android.tools.r8.D8 --release --lib "$JAR" --min-api 26 --output "$OUT/dex" $(find "$OUT/classes" -name '*.class')
