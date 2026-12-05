@@ -1374,11 +1374,25 @@ function liveTable(a) {
 
 /* ---------------- cabina: all competitors of the rounds being played, live ---------------- */
 S.cabAll = store.get("cabAll", true);   // true: everyone in the round; false: only those with a result
+S.cabPick = store.get("cabPick", "auto");   // "auto" or "<ev>-r<round>"
+const CAB_KEYS = []; { const seen = new Set(); SCH.forEach(a => { const k = `${a.ev}-r${a.round}`; if (a.ev && a.round && !seen.has(k)) { seen.add(k); CAB_KEYS.push([k, a]); } }); }
+function cabOptions() {
+  const today = dayKey(new Date().toISOString());
+  const live = a => { const lr = liveR(a); return lr && !lr.finished && (lr.active || lr.open); };
+  const days = [...new Set(CAB_KEYS.map(([, a]) => dayKey(a.start)))].sort();
+  return `<option value="auto" ${S.cabPick === "auto" ? "selected" : ""}>Automático: lo que está en juego</option>` +
+    days.map(d => `<optgroup label="${esc(dayLabel(d, { weekday: "long", day: "numeric" }))}${d === today ? " (hoy)" : ""}">${CAB_KEYS.filter(([, a]) => dayKey(a.start) === d)
+      .map(([k, a]) => `<option value="${k}" ${S.cabPick === k ? "selected" : ""}>${live(a) ? "● " : liveR(a)?.finished ? "✓ " : ""}${hm(a.start)} · ${esc(actTitle(a))} · ${esc(roundTxt(a))}</option>`).join("")}</optgroup>`).join("");
+}
 function cabRounds() {
+  if (S.cabPick !== "auto") { const a = CAB_KEYS.find(([k]) => k === S.cabPick)?.[1]; if (a) return { list: [a], why: "" }; }
   const now = Date.now(), seen = new Set(), out = [];
   const add = a => { const k = `${a.ev}-r${a.round}`; if (!a.ev || !a.round || seen.has(k)) return; seen.add(k); out.push(a); };
+  // WCA Live's "active" rounds first (results being entered now), newest first; a stale round left open is not shown
+  const active = SCH.filter(a => liveR(a)?.active && !liveR(a)?.finished).sort((x, y) => Date.parse(y.start) - Date.parse(x.start));
+  if (active.length) { active.forEach(add); return { list: out, why: "" }; }
   // 1) rounds WCA Live says are being played, 2) rounds on the schedule right now (10 min margin)
-  SCH.filter(a => { const lr = liveR(a); return lr && !lr.finished && (lr.active || lr.ne > 0); }).forEach(add);
+  SCH.filter(a => { const lr = liveR(a); return lr && !lr.finished && (lr.active || lr.ne > 0); }).sort((x, y) => Date.parse(y.start) - Date.parse(x.start)).forEach(add);
   SCH.filter(a => a.ev && Date.parse(a.start) - 10 * 60e3 <= now && now <= Date.parse(a.end) + 10 * 60e3).forEach(add);
   if (out.length) return { list: out, why: "" };
   // nothing on: the next round and the last one played
@@ -1435,11 +1449,13 @@ function cabRound(a) {
 function viewCabina(v) {
   v.innerHTML = `<div class="cab-top"><h1 style="margin:0">Cabina</h1><span class="clock" id="cabClock"></span><span class="st" id="cabSt"></span>
       <span style="flex:1"></span>
+      <select class="field" id="cabPick" aria-label="Prueba a mostrar" style="max-width:100%">${cabOptions()}</select>
       <button class="chip" id="cabAll" aria-pressed="${S.cabAll}">${S.cabAll ? "Todos los competidores" : "Solo con resultado"}</button>
       <button class="chip" id="cabNow">Actualizar ahora</button></div>
     <div class="cab-alerts" id="cabAlerts"></div><div id="cabBody"></div>`;
   $("#cabAll").onclick = () => { S.cabAll = !S.cabAll; store.set("cabAll", S.cabAll); viewCabina(v); };
   $("#cabNow").onclick = () => liveRefresh(true);
+  $("#cabPick").onchange = e => { S.cabPick = e.target.value; store.set("cabPick", S.cabPick); drawCabina(); };
   v.onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) openProfile(tr.dataset.id); const al = e.target.closest("[data-alid]"); if (al) openProfile(al.dataset.alid); };
   drawCabina();
 }
@@ -1449,6 +1465,7 @@ function drawCabina() {
   $("#cabSt").className = "st" + (LIVE.err ? " err" : "");
   $("#cabSt").textContent = !LIVE.on ? "WCA Live en pausa (actívalo en Horario)" : LIVE.err ? LIVE.err : LIVE.at ? `● En directo · actualizado ${hms(LIVE.at)} · cada ${Math.round(livePeriod() / 1000)} s` : "Conectando con WCA Live…";
   $("#cabAlerts").innerHTML = ALERTS.slice(0, 4).map(al => `<button class="${al.kind}" data-alid="${esc(al.pid)}"><small>${hm(al.at)}</small><b>${esc(al.title)}</b> · ${esc(al.text)}</button>`).join("");
+  const sel = $("#cabPick"); if (sel && document.activeElement !== sel) sel.innerHTML = cabOptions();
   const { list, why } = cabRounds();
   body.innerHTML = (why ? `<p class="note" style="margin:0 0 12px">${esc(why)}</p>` : "") +
     (list.length ? `<div class="cab-grid">${list.map(cabRound).join("")}</div>` : `<div class="cab-empty">No hay rondas.</div>`);
