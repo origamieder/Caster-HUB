@@ -86,13 +86,13 @@ WCA Live está **siempre activado** (salvo que lo pauses) y con conexión a inte
   - Los **récords** (NR, ER, WR) se marcan en cuanto se baten.
 - **Dentro de cada grupo**: cada competidor lleva su resultado en vivo (por ejemplo, "6.21 · 3º · pasa").
 - **Segundas rondas y finales**: antes de que se publiquen sus grupos, verás la lista de **clasificados**, ordenados por su puesto en la ronda anterior. Cuando la organización publique los grupos, la app los carga sola.
-- **Qué necesita en el último intento**: cuando a alguien le falta un intento (el 5º en una media de 5, el 3º en una media de 3), sale qué tiempo necesita para **pasar** de ronda, ponerse **1º** o hacer **PB** de media. Si lo consigue haga lo que haga, sale *asegurado*; si ya no es posible, *imposible*. Esos competidores aparecen arriba de la tabla.
+- **Qué necesita en el último intento**: cuando a alguien le falta un intento (el 5º en una media de 5, el 3º en una media de 3), sale qué tiempo necesita para **pasar** de ronda, ponerse **1º** o hacer **PR** de media. Si lo consigue haga lo que haga, sale *asegurado*; si ya no es posible, *imposible*. Esos competidores aparecen arriba de la tabla.
   - "Pasar" solo aparece cuando hay suficientes resultados para saber dónde está el corte.
   - No se calcula para las rondas de mejor intento (BLD) ni para Multi-BLD.
 - **Lista de competidores**: se actualiza sola cada minuto con las inscripciones de la WCA. Las bajas desaparecen, los cambios de eventos se recogen y los inscritos de última hora aparecen (sin estadísticas previas hasta que se regeneren los datos con `actualizar.sh`).
 - **🔔 Avisos automáticos**: con WCA Live activo, la app avisa sola cuando hay:
   - un **récord** (NR, ER o WR) de cualquier competidor;
-  - un **PB** de **cualquier competidor** con marca previa (★ si es un fijado), respecto a su mejor marca de antes del campeonato o de una ronda anterior de este. Con **⚡ PBs** puedes limitarlo a fijados y favoritos (top 10 del psych sheet o top 5 español);
+  - un **PR** de **cualquier competidor** con marca previa (★ si es un fijado), respecto a su mejor marca de antes del campeonato o de una ronda anterior de este. Con **⚡ PRs** puedes limitarlo a fijados y favoritos (top 10 del psych sheet o top 5 español);
   - un **favorito eliminado**: un top 3 o el mejor español que no pasa de ronda.
 
   Mientras miras la app, el aviso sale arriba a la derecha. Si la app está detrás de otra ventana (OBS, por ejemplo) o con la tablet en segundo plano, llega como **notificación de Windows / Android**. La primera vez que tocas la app te pide permiso; el botón **📣 Notificaciones** lo activa o desactiva. Los récords se quedan en pantalla hasta que los cierras.
@@ -113,11 +113,11 @@ Las notas se guardan solas, solo en ese dispositivo, igual que las de los compet
 Pantalla pensada para tenerla delante mientras narras. Se actualiza sola con cada consulta a WCA Live (cada 3 s con una ronda en juego).
 
 - **Reloj** grande y estado de la conexión con WCA Live.
-- Los **4 últimos avisos** (récords, PBs, favoritos eliminados). Tócalos para abrir la ficha.
+- Los **4 últimos avisos** (récords, PRs, favoritos eliminados). Tócalos para abrir la ficha.
 - Una tabla por cada **ronda en juego** (si hay dos a la vez, salen las dos), con **todos los competidores**:
-  - primero los que ya tienen resultado, por puesto: intentos, mejor, media, **récords**, **PB** respecto a su marca de antes del campeonato, si **pasa / pasaría** y **qué necesita** en el último intento;
+  - primero los que ya tienen resultado, por puesto: intentos, mejor, media, **récords**, **PR** respecto a su marca de antes del campeonato, si **pasa / pasaría** y **qué necesita** en el último intento;
   - columna **ESP**: su puesto **entre los españoles**. En la final, el 1º español (el campeón de España provisional) sale resaltado;
-  - después, los que **aún no tienen resultado**: primero los que están **compitiendo ahora** (marcados a la izquierda), luego por grupo, con su PB.
+  - después, los que **aún no tienen resultado**: primero los que están **compitiendo ahora** (marcados a la izquierda), luego por grupo, con su PR.
 - Arriba de cada tabla, los grupos que compiten **ahora** y el **siguiente**.
 - Los fijados llevan ★. Toca a cualquiera para abrir su ficha.
 - **Todos los competidores / Solo con resultado** oculta o muestra los que aún no han competido.
@@ -152,7 +152,7 @@ Podios del Campeonato de España desde 2004, por evento y año. En color, quiene
 |---|---|
 | **Psych sheet** | Lista de inscritos de un evento ordenada por su mejor marca: es la "parrilla de salida" |
 | **Seed (#)** | Puesto de alguien en el psych sheet. *ESP* = su puesto entre españoles |
-| **PB** | Récord personal (*personal best*). WCA Live lo marca como **PR** (*personal record*): es lo mismo, y la app lo muestra como PB |
+| **PR** | Récord personal (*personal record*), como lo marca WCA Live |
 | **Single / Media** | Mejor intento suelto / mejor media oficial (Ao5: media de 5 quitando el mejor y el peor; Mo3: media de 3) |
 | **NR · ER · WR** | Récord nacional · europeo · mundial. En los rankings: puesto nacional y mundial |
 | **Mejor 12 m · Δ año** | Mejor marca del último año (forma actual) · mejora respecto al año anterior |
