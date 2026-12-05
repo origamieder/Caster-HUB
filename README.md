@@ -119,6 +119,9 @@ Pantalla pensada para tenerla delante mientras narras. Se actualiza sola con cad
   - columna **ESP**: su puesto **entre los españoles**. En la final, el 1º español (el campeón de España provisional) sale resaltado;
   - después, los que **aún no tienen resultado**: primero los que están **compitiendo ahora** (marcados a la izquierda), luego por grupo, con su PR.
 - Arriba de cada tabla, los grupos que compiten **ahora** y el **siguiente**.
+- **Orden para seguir la ronda**: arriba, **● En curso** (los que ya tienen algún intento pero no han terminado la media); debajo, **Terminados** por clasificación (también quien no pasó el corte); luego los que compiten ahora sin tiempos aún y el resto.
+- **Buscador**: escribe un nombre (sin preocuparte de tildes) y la tabla muestra solo a esa persona. Se mantiene aunque la tabla se actualice.
+- **Selector de prueba**: *Automático* sigue la ronda que WCA Live marca como activa; o elige una ronda concreta (● en juego, ✓ terminada).
 - Los fijados llevan ★. Toca a cualquiera para abrir su ficha.
 - **Todos los competidores / Solo con resultado** oculta o muestra los que aún no han competido.
 

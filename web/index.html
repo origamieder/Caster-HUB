@@ -360,6 +360,7 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
 .cab-round tr.pinned .nm::before { content: "★ "; color: var(--accent); }
 .cab-round tr.pend td { color: var(--muted); }
 .cab-round tr { cursor: pointer; }
+.cab-round tr.sep.live td { color: var(--green); font-weight: 700; }
 .cab-round tr.sep td { background: var(--panel2); color: var(--muted); font-size: calc(13px * var(--fz)); cursor: default; text-transform: uppercase; letter-spacing: .04em; }
 .pill.pb { background: var(--green); color: #fff; border: 0; }
 .cab-empty { padding: 30px; text-align: center; color: var(--muted); }
@@ -559,6 +560,7 @@ td.key .t { font-size: calc(18px * var(--fz)); font-weight: 700; color: var(--ac
   .alrow span:last-child { grid-column: 2; }
   .cab-top .clock { font-size: calc(26px * var(--fz)); }
   .cab-top h1 { font-size: calc(26px * var(--fz)); }
+  #cabQ, #cabPick { width: 100% !important; }
   .cab-grid { grid-template-columns: minmax(0, 1fr); }
   /* segmented buttons (days, rooms, filters): scroll sideways instead of being cut */
   .toggle { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
@@ -1076,8 +1078,11 @@ async function gql(query) {
     const j = await r.json(); if (j.errors) throw new Error(j.errors[0].message); return j.data;
   } catch (e) { throw e.name === "AbortError" ? new Error("network timeout") : e; } finally { clearTimeout(to); }
 }
+const CUT = store.get("liveCut", {});   // "<ev>-r<n>": { numberOfAttempts, attemptResult } from the WCIF
 async function refreshAsg() {
   const w = await (await fetch(`https://www.worldcubeassociation.org/api/v0/competitions/${COMP_WCA}/wcif/public`, { cache: "no-store" })).json();
+  (w.events || []).forEach(e => (e.rounds || []).forEach((r, i) => { const k = `${e.id}-r${i + 1}`; if (r.cutoff) CUT[k] = r.cutoff; else delete CUT[k]; }));
+  store.set("liveCut", CUT);
   const uid = {}, asg = {}, feat = {}, cast = {};
   w.persons.forEach(p => { const id = RID[p.registrantId]; if (!id) return; if (p.wcaUserId) uid[p.wcaUserId] = id;
     (p.assignments || []).forEach(x => { const c = (x.assignmentCode || "").toLowerCase();
@@ -1424,6 +1429,13 @@ function cabRound(a) {
   const doneIds = new Set(ranked.map(x => x.id));
   const pending = [...ids].filter(id => !doneIds.has(id) && PERS[id])
     .sort((x, y) => (onNow.has(y) - onNow.has(x)) || ((grp[x] ?? 99) - (grp[y] ?? 99)) || seedOf(x, a.ev) - seedOf(y, a.ev));
+  const fmt = a.format, total = fmt === "a" ? 5 : fmt === "m" ? 3 : (+fmt || 1), cut = CUT[`${a.ev}-r${a.round}`];
+  const finished = x => { const t = x.t || [], done = t.filter(v => v !== 0).length;
+    if (done >= total || (x.a && x.a !== 0)) return true;
+    return !!cut && a.ev !== "333mbf" && done >= cut.numberOfAttempts && !t.slice(0, cut.numberOfAttempts).some(v => v > 0 && v < cut.attemptResult); };
+  const q = norm((S.cabQ || "").trim()), hit = id => !q || (PERS[id]?._q || norm(id)).includes(q);
+  const inProg = ranked.filter(x => !finished(x) && hit(x.id)), done = ranked.filter(x => finished(x) && hit(x.id));
+  const waitNow = pending.filter(id => onNow.has(id) && hit(id)), later = pending.filter(id => !onNow.has(id) && hit(id));
   let esp = 0; const espRk = {}; ranked.forEach(x => { if (PERS[x.id]?.iso === "ES") espRk[x.id] = ++esp; });
   const needs = Object.fromEntries(ranked.map(x => [x.id, needFor(a, x)]).filter(([, n]) => n)), hasNeed = Object.keys(needs).length > 0;
   const pbS = id => centis(ROW[id]?.[a.ev]?.pbS), pbA = id => centis(ROW[id]?.[a.ev]?.pbA);
@@ -1452,19 +1464,25 @@ function cabRound(a) {
       <span class="sub">${hm(a.start)}–${hm(a.end)} · ${esc(a.room || "")}</span></h4>
     ${nowG.length || nextG ? `<div class="cab-now">${nowG.length ? `<b>Compitiendo ahora</b> ${nowG.map(gTxt).join(" · ")}` : ""}${nextG ? `<span style="margin-left:${nowG.length ? "12px" : "0"}"><b>Siguiente</b> ${gTxt(nextG)}</span>` : ""}</div>` : ""}
     <div class="tablewrap" style="border:0;border-radius:0"><table><thead><tr><th>#</th><th class="l">Competidor</th><th title="Puesto entre los españoles">ESP</th><th>Intentos</th><th>Mejor</th>${single ? "" : "<th>Media</th>"}${hasNeed ? "<th>Qué necesita</th>" : ""}<th></th></tr></thead><tbody>
-      ${ranked.map(row).join("") || `<tr class="sep"><td colspan="${cols}">Todavía no hay resultados</td></tr>`}
-      ${S.cabAll && pending.length ? `<tr class="sep"><td colspan="${cols}">Sin resultado todavía · ${pending.length}</td></tr>${pending.map(pend).join("")}` : ""}
+      ${q && !inProg.length && !done.length && !waitNow.length && !later.length ? `<tr class="sep"><td colspan="${cols}">Nadie con «${esc(S.cabQ.trim())}» en esta ronda</td></tr>` : ""}
+      ${inProg.length ? `<tr class="sep live"><td colspan="${cols}">● En curso · ${inProg.length}</td></tr>${inProg.map(row).join("")}` : ""}
+      ${done.length ? `<tr class="sep"><td colspan="${cols}">Terminados · clasificación · ${done.length}</td></tr>${done.map(row).join("")}` : ""}
+      ${S.cabAll && waitNow.length ? `<tr class="sep"><td colspan="${cols}">Compitiendo ahora, aún sin tiempos · ${waitNow.length}</td></tr>${waitNow.map(pend).join("")}` : ""}
+      ${!q && !ranked.length ? `<tr class="sep"><td colspan="${cols}">Todavía no hay resultados</td></tr>` : ""}
+      ${S.cabAll && later.length ? `<tr class="sep"><td colspan="${cols}">Sin resultado todavía · ${later.length}</td></tr>${later.map(pend).join("")}` : ""}
     </tbody></table></div></section>`;
 }
 function viewCabina(v) {
   v.innerHTML = `<div class="cab-top"><h1 style="margin:0">Cabina</h1><span class="clock" id="cabClock"></span><span class="st" id="cabSt"></span>
       <span style="flex:1"></span>
+      <input class="field" id="cabQ" type="search" placeholder="Buscar competidor…" aria-label="Buscar competidor en la ronda" value="${esc(S.cabQ || "")}" style="width:220px;max-width:100%">
       <select class="field" id="cabPick" aria-label="Prueba a mostrar" style="max-width:100%">${cabOptions()}</select>
       <button class="chip" id="cabAll" aria-pressed="${S.cabAll}">${S.cabAll ? "Todos los competidores" : "Solo con resultado"}</button>
       <button class="chip" id="cabNow">Actualizar ahora</button></div>
     <div class="cab-alerts" id="cabAlerts"></div><div id="cabBody"></div>`;
   $("#cabAll").onclick = () => { S.cabAll = !S.cabAll; store.set("cabAll", S.cabAll); viewCabina(v); };
   $("#cabNow").onclick = () => liveRefresh(true);
+  $("#cabQ").oninput = e => { S.cabQ = e.target.value; drawCabina(); };
   $("#cabPick").onchange = e => { S.cabPick = e.target.value; store.set("cabPick", S.cabPick); drawCabina(); };
   v.onclick = e => { const tr = e.target.closest("tr[data-id]"); if (tr) openProfile(tr.dataset.id); const al = e.target.closest("[data-alid]"); if (al) openProfile(al.dataset.alid); };
   drawCabina();
