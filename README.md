@@ -12,7 +12,7 @@ Todos los datos vienen de la WCA y de WCA Live.
 ### Antes del directo (5 minutos)
 
 1. **Abre la app**: en la tablet, el icono *Caster Hub*; en el PC de cabina, el acceso directo del escritorio (ver [Usar la app](#1-usar-la-app-no-hace-falta-instalar-nada)).
-2. **WCA Live se conecta solo** al abrir la app (necesita internet). En **Horario** verás "● En directo (cada N s)": consulta cada 8 s mientras se disputa una ronda, cada 15 s cerca de las pruebas y cada minuto el resto del tiempo. Si se va internet, reintenta solo y vuelve a consultar en cuanto hay conexión. El mismo botón lo pausa.
+2. **WCA Live se conecta solo** al abrir la app (necesita internet). En **Horario** verás "● En directo (cada N s)": consulta cada 3 s mientras se disputa una ronda, cada 8 s cerca de las pruebas y cada 30 s el resto del tiempo. Si se va internet, reintenta solo y vuelve a consultar en cuanto hay conexión. El mismo botón lo pausa.
 3. **Fija a quien vayas a comentar**: toca la estrella **☆** junto a su nombre. Los tendrás juntos en *Resumen* y con el filtro **★ Fijados**.
 4. **Apunta lo que quieras decir** en las *Notas del caster* de cada ficha (pronunciación, anécdotas…).
 5. Si vas a leer de lejos, pulsa **Aa** (texto grande).
@@ -110,7 +110,7 @@ Las notas se guardan solas, solo en ese dispositivo, igual que las de los compet
 
 ### Cabina (todos los competidores en directo)
 
-Pantalla pensada para tenerla delante mientras narras. Se actualiza sola con cada consulta a WCA Live (cada 8 s con una ronda en juego).
+Pantalla pensada para tenerla delante mientras narras. Se actualiza sola con cada consulta a WCA Live (cada 3 s con una ronda en juego).
 
 - **Reloj** grande y estado de la conexión con WCA Live.
 - Los **4 últimos avisos** (récords, PBs, favoritos eliminados). Tócalos para abrir la ficha.

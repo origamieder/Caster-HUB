@@ -1105,8 +1105,7 @@ async function liveRefresh(force) {
       const key = `${ce.event.id}-r${r.number}`, old = LIVE.rounds[key];
       const meta = { id: r.id, open: r.open, finished: r.finished, active: r.active, n: r.numResults, ne: r.numEnteredResults };
       if (!(r.open || r.finished) || !r.numResults) { LIVE.rounds[key] = { ...meta, res: [] }; continue; }
-      const playing = r.active || (r.open && !r.finished && r.numEnteredResults > 0);
-      if (force || playing || !old || old.ne !== meta.ne || old.n !== meta.n || old.finished !== meta.finished || !old.res?.length) todo.push([key, meta]);
+      if (force || r.active || !old || old.ne !== meta.ne || old.n !== meta.n || old.finished !== meta.finished || !old.res?.length) todo.push([key, meta]);
       else LIVE.rounds[key] = { ...old, ...meta };
     }
     for (let i = 0; i < todo.length; i += 6) await Promise.all(todo.slice(i, i + 6).map(async ([key, meta]) => {
@@ -1157,8 +1156,8 @@ function livePeriod() {
   if (LIVE.fails) return Math.min(60e3, 5e3 * 2 ** (LIVE.fails - 1));
   const playing = Object.values(LIVE.rounds).some(r => r.active || (r.open && !r.finished && r.ne > 0));
   const now = Date.now(), onDuty = SCH.some(a => a.ev && Date.parse(a.start) - 30 * 60e3 <= now && now <= Date.parse(a.end) + 30 * 60e3);
-  const base = playing ? 8e3 : onDuty ? 15e3 : 60e3;
-  return document.visibilityState === "visible" ? base : Math.max(base, 30e3);
+  const base = playing ? 3e3 : onDuty ? 8e3 : 30e3;
+  return document.visibilityState === "visible" ? base : Math.max(base, 15e3);
 }
 function liveSchedule(ms = livePeriod()) {
   clearTimeout(LIVE.timer); if (!LIVE.on) return;
